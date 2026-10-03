@@ -3,7 +3,7 @@
 let skeleton_routes =
   Registration_lib.
     [
-      (Skeleton.home_service, Home.home_page);
+      (Service_helpers.root_service, Home.home_page);
       (Skeleton.Plonger.Services.formations, Formations.formation_page);
       (Skeleton.Plonger.Services.stages, Stages.stage_page);
       (Skeleton.Informations.Services.piscine, Piscine.piscine_page);

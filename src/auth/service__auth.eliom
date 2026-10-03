@@ -13,11 +13,7 @@ let login =
     ()
 
 let logout =
-  S.create_attached_post
-    ~csrf_safe:true
-    ~fallback:Skeleton.home_service
-    ~post_params:P.unit
-    ()
+  S.create_attached_post ~csrf_safe:true ~fallback:root_service ~post_params:P.unit ()
 
 let forbidden = S.create ~path:(path [ "acces-interdit" ]) ~meth:(S.Get P.unit) ()
 

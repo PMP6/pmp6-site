@@ -19,7 +19,7 @@ let login =
           let%lwt () = Session.login user in
           let srv_next =
             Option.value_map
-              ~default:Skeleton.home_service
+              ~default:Service_helpers.root_service
               ~f:Service_helpers.Subpath.get_service
               next
           in
