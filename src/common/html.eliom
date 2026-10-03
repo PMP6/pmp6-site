@@ -24,10 +24,7 @@ let email address ?(a = []) ?(content = [ txt address ]) () =
   mailto_a address ~a:(a_class [ "email" ] :: a) content
 
 let extern_raw_a ?a:(a_ = []) ~href content =
-  raw_a
-    ~a:(a_target "_blank" :: a_rel [ `Noopener; `Noreferrer ] :: a_)
-    ~href
-    content
+  raw_a ~a:(a_target "_blank" :: a_rel [ `Noopener; `Noreferrer ] :: a_) ~href content
 
 let extern_a ?a:(a_ = []) ~service content get =
   a
