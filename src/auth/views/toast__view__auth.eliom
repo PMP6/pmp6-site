@@ -29,27 +29,3 @@ let email_successfully_changed () =
 
 let password_successfully_changed () =
   Toast.success_msg "Votre mot de passe a bien été modifié."
-
-let user_created user =
-  Toast.success
-    [
-      H.txt "L'utilisateur ";
-      H.em [ H.txt @@ Model.User.username user ];
-      H.txt " a bien été créé.";
-    ]
-
-let user_updated user =
-  Toast.success
-    [
-      H.txt "L'utilisateur ";
-      H.em [ H.txt @@ Model.User.username user ];
-      H.txt " a bien été mis à jour.";
-    ]
-
-let user_deleted user =
-  Toast.success
-    [
-      H.txt "L'utilisateur ";
-      H.em [ H.txt @@ Model.User.Item.username user ];
-      H.txt " a bien été supprimé.";
-    ]
