@@ -3,13 +3,16 @@
 module H = Html
 
 let create ?(a = []) ?color ?(closable = false) contents =
-  H.div
-    ~a:
-      (a
-      |> List.cons @@ H.a_class [ "callout" ]
-      |> Utils.cons_if closable @@ H.a_user_data "closable" ""
-      |> Utils.cons_opt_map color Foundation_color.to_class)
-    contents
+  let a =
+    List.filter_opt
+      [
+        Some (H.a_class [ "callout" ]);
+        Option.some_if closable (H.a_user_data "closable" "");
+        Option.map color ~f:Foundation_color.to_class;
+      ]
+    @ a
+  in
+  H.div ~a contents
 
 let primary = create ~color:Primary
 let secondary = create ~color:Secondary
