@@ -2,7 +2,7 @@ module Model = Model__news
 open Service_helpers
 
 module Admin = struct
-  let path subpath = Skeleton.admin_path ("news" :: subpath)
+  let path subpath = Site_config.admin_path ("news" :: subpath)
   let main = S.create ~path:(path []) ~meth:(S.Get P.unit) ()
   let redaction = S.create ~path:(path [ "redaction" ]) ~meth:(S.Get P.unit) ()
 

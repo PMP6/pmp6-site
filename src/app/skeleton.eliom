@@ -80,8 +80,6 @@ module Static = struct
     H.js_script (js_uri path)
 end
 
-let admin_path subpath = Eliom_service.Path (("admin" :: subpath) @ [ "" ])
-
 let hierarchy_items =
   [
     Plonger.hierarchy_item;
