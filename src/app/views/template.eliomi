@@ -1,1 +1,1 @@
-val return_page : Content.page_components -> Pmp6.App.page Lwt.t
+val return_page : Content.page_components -> Site_config.App.page Lwt.t
