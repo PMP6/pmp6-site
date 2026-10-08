@@ -169,9 +169,13 @@ include Makefile.manage
 .PHONY: clean
 
 clean:
+	dune clean
 	-rm -f *.cm[ioax] *.cmxa *.cmxs *.o *.a *.annot
 	-rm -f *.type_mli
 	-rm -f ${PROJECT_NAME}.js
+	-rm -f $(TEST_PREFIX)$(LIBDIR)/$(PROJECT_NAME).*
+	-rm -f $(TEST_PREFIX)$(LIBDIR)/$(MANAGE_PROJECT_NAME).*
+	-rm -f $(TEST_PREFIX)$(ELIOMSTATICDIR)/$(PROJECT_NAME)*.js
 	-rm -rf ${ELIOM_CLIENT_DIR} ${ELIOM_SERVER_DIR}
 
 distclean: clean
@@ -181,7 +185,7 @@ distclean: clean
 ## Format
 
 fmt:
-	ocamlformat --inplace $(SERVER_FILES) $(CLIENT_FILES) $(MANAGE_FILES)
+	dune fmt
 
 ##----------------------------------------------------------------------
 ## Dependencies

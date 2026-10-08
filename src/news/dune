@@ -1,0 +1,28 @@
+(include_subdirs unqualified)
+
+(library
+ (name pmp6_news)
+ (wrapped false)
+ (libraries
+  core
+  eliom.server
+  markup
+  pmp6_site_config
+  pmp6_foundation
+  pmp6_common
+  pmp6_auth
+  pmp6_admin)
+ (library_flags
+  (:standard -linkall))
+ (flags
+  (:standard -open Core))
+ (preprocess
+  (pps
+   lwt_ppx
+   js_of_ocaml-ppx_deriving_json
+   ocsigen-ppx-rpc
+   eliom.ppx.server
+   ppx_let
+   ppx_sexp_conv
+   --
+   --rpc-raw)))

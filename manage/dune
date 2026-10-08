@@ -1,0 +1,9 @@
+(include_subdirs unqualified)
+
+(library
+ (name pmp6_manage)
+ (flags
+  (:standard -open Core))
+ (preprocess
+  (pps lwt_ppx ppx_let ppx_sexp_conv))
+ (libraries core pmp6_app))

@@ -1,0 +1,37 @@
+(library
+ (name pmp6_common)
+ (wrapped false)
+ (libraries
+  argon2
+  base64
+  caqti
+  caqti-driver-sqlite3
+  caqti-lwt.unix
+  caqti.classic
+  core
+  core_unix
+  eliom.server
+  fmt
+  letters
+  logs
+  markup
+  mrmime
+  omd
+  uunf.string
+  uuseg.string
+  pmp6_site_config
+  pmp6_foundation)
+ (library_flags
+  (:standard -linkall))
+ (flags
+  (:standard -open Core))
+ (preprocess
+  (pps
+   ppx_let
+   ppx_sexp_conv
+   lwt_ppx
+   js_of_ocaml-ppx_deriving_json
+   ocsigen-ppx-rpc
+   eliom.ppx.server
+   --
+   --rpc-raw)))
