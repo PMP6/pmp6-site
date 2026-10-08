@@ -1,6 +1,6 @@
 [%%shared.start]
 
-module H = Html
+module H = Eliom_content.Html.D
 
 let create ?(a = []) ?color ?(closable = false) contents =
   let a =

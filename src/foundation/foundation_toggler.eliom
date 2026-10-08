@@ -1,4 +1,4 @@
-module H = Html
+module H = Eliom_content.Html.D
 
 let toggler target =
   let class_, animate =

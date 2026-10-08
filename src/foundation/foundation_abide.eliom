@@ -1,4 +1,4 @@
-module H = Html
+module H = Eliom_content.Html.D
 
 let span_form_error ?(a = []) content =
   H.span ~a:(H.a_class [ "form-error" ] :: a) content
