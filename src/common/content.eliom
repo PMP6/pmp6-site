@@ -5,7 +5,7 @@ type page_components = {
 }
 
 type _ t =
-  | Page : page_components -> Pmp6.App.result t
+  | Page : page_components -> Site_config.App.result t
   | Redirection :
       ( unit,
         unit,
@@ -22,7 +22,7 @@ type _ t =
       -> _ Eliom_registration.kind t
   | Unit : Eliom_registration.Action.result t
 
-type page = Pmp6.App.result t Lwt.t
+type page = Site_config.App.result t Lwt.t
 type action = Eliom_registration.Action.result t Lwt.t
 
 let page ?(in_head = []) ~title in_body = Lwt.return @@ Page { title; in_head; in_body }
@@ -42,7 +42,7 @@ let send : type result. _ -> result t -> result Lwt.t =
   match content with
   | Page page ->
       let%lwt doc = return_page page in
-      Pmp6.App.send doc
+      Site_config.App.send doc
   | Redirection srv -> Eliom_registration.Redirection.send (Redirection srv)
   | Unit -> Eliom_registration.Action.send ()
 

@@ -40,7 +40,7 @@ let head ?(other_head = []) ~title () =
 let menu_title () =
   let open H in
   a
-    ~service:Skeleton.home_service
+    ~service:Service_helpers.root_service
     ~a:[ a_class [ "top-title" ] ]
     [
       img

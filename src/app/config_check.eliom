@@ -49,7 +49,7 @@ let tests =
 let log_root_uri () =
   Log.logf
     "Site will now be available on %s"
-    (Eliom_uri.make_string_uri ~absolute:true ~service:Skeleton.home_service ())
+    (Eliom_uri.make_string_uri ~absolute:true ~service:Service_helpers.root_service ())
 
 let () =
   Log.logf "Running configuration checks...";

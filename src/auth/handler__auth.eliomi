@@ -14,17 +14,3 @@ module Settings : sig
   val password_reset : Secret.Token.t -> unit -> Content.page
   val validate_password_reset : Secret.Token.t -> string -> Content.page
 end
-
-module Admin : sig
-  val main : unit -> unit -> Content.page
-  val user_creation : unit -> unit -> Content.page
-  val user_edition : Model.User.Id.t -> unit -> Content.page
-  val create_user : unit -> string * (string * (string * (bool * bool))) -> Content.action
-
-  val update_user :
-    Model.User.Id.t ->
-    string * (string * (string option * (bool * bool))) ->
-    Content.action
-
-  val delete_user : unit -> Model.User.Id.t -> Content.action
-end

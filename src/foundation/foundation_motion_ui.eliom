@@ -1,4 +1,4 @@
-module H = Html
+module H = Eliom_content.Html.D
 
 type transition_in =
   [ `Slide_in_down

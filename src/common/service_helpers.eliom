@@ -2,6 +2,7 @@ module P = Eliom_parameter
 module S = Eliom_service
 
 let ( ** ) = P.( ** )
+let root_service = S.create ~path:(S.Path [ "" ]) ~meth:(S.Get P.unit) ()
 
 module Subpath = struct
   type t = string

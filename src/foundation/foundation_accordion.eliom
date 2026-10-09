@@ -1,4 +1,4 @@
-module H = Html
+module H = Eliom_content.Html.D
 
 let create
     elements
@@ -10,13 +10,12 @@ let create
     () =
   (* Elements should be a list of (title, div content as a list) tuples *)
   let make_item index (title, content) =
+    let item_class =
+      List.filter_opt
+        [ Some "accordion-item"; Option.some_if (index = active_index) "is-active" ]
+    in
     H.li
-      ~a:
-        [
-          H.a_class
-            ([ "accordion-item" ] |> Utils.cons_if (index = active_index) "is-active");
-          H.a_user_data "accordion-item" "";
-        ]
+      ~a:[ H.a_class item_class; H.a_user_data "accordion-item" "" ]
       [
         (* Accordion tab title *)
         H.Raw.a
@@ -28,10 +27,15 @@ let create
           content;
       ]
   in
-  H.ul
-    ~a:
-      (H.a_class [ "accordion" ] :: H.a_user_data "accordion" "" :: a
-      |> Utils.cons_if multi_expand @@ H.a_user_data "multi-expand" "true"
-      |> Utils.cons_if allow_all_closed @@ H.a_user_data "allow-all-closed" "true"
-      |> Utils.cons_if deep_link @@ H.a_user_data "deep-link" "true")
-    (List.mapi ~f:make_item elements)
+  let a =
+    List.filter_opt
+      [
+        Some (H.a_class [ "accordion" ]);
+        Some (H.a_user_data "accordion" "");
+        Option.some_if multi_expand (H.a_user_data "multi-expand" "true");
+        Option.some_if allow_all_closed (H.a_user_data "allow-all-closed" "true");
+        Option.some_if deep_link (H.a_user_data "deep-link" "true");
+      ]
+    @ a
+  in
+  H.ul ~a (List.mapi ~f:make_item elements)

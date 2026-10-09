@@ -125,22 +125,3 @@ let successful_password_reset () =
              confirmation. Vous pouvez dès maintenant continuer à naviguer sur le site.";
         ];
     ]
-
-let admin_main all_users =
-  Content.page
-    ~title:"Utilisateurs & permissions"
-    [
-      H.h1 [ H.txt "Utilisateurs" ];
-      Widget.button_to_creation ();
-      Widget.all_users_table all_users;
-    ]
-
-let user_creation () =
-  Content.page
-    ~title:"Nouvel utilisateur"
-    [ H.h1 [ H.txt "Nouvel utilisateur" ]; Widget.user_admin_form () ]
-
-let user_edition user =
-  Content.page
-    ~title:"Modifier un utilisateur"
-    [ H.h1 [ H.txt "Modifier un utilisateur" ]; Widget.user_admin_form ~user () ]

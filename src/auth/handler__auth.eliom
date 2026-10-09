@@ -6,12 +6,6 @@ module Service = Service__auth
 module View = View__auth
 open Require.Syntax
 
-let (_ : unit Lwt.t) =
-  Admin_module.attach
-    ~is_visible:(fun () -> Require.Permission.(session_check superuser))
-    "Auth"
-    Service.Admin.main
-
 let login =
   let$ () = Require.unauthenticated in
   fun next (username, password) ->
@@ -25,7 +19,7 @@ let login =
           let%lwt () = Session.login user in
           let srv_next =
             Option.value_map
-              ~default:Skeleton.home_service
+              ~default:Service_helpers.root_service
               ~f:Service_helpers.Subpath.get_service
               next
           in
@@ -165,70 +159,4 @@ module Settings = struct
               ()
           in
           View.Page.successful_password_reset ()
-end
-
-module Admin = struct
-  let main =
-    let$ _user = Require.superuser in
-    fun () () ->
-      let%lwt all_users = Model.User.all () in
-      View.Page.admin_main all_users
-
-  let user_creation =
-    let$ _user = Require.superuser in
-    fun () () -> View.Page.user_creation ()
-
-  let user_edition =
-    let$ _user = Require.superuser in
-    fun id () ->
-      let%lwt user = Model.User.find_or_404 id in
-      View.Page.user_edition user
-
-  let create_user =
-    let$ _user = Require.superuser in
-    fun () (username, (email, (password, (is_superuser, is_staff)))) ->
-      let username = String.strip username in
-      let email = String.strip email in
-      match%lwt Model.User.create ~username ~email ~password ~is_superuser ~is_staff with
-      | Ok new_user ->
-          let () =
-            Usermail.send_async
-              ~user:new_user
-              ~subject:"Création de votre compte"
-              ~content:
-                "Votre compte vient d'être créé sur notre site. Si vous pensez qu'il \
-                 s'agit d'une erreur, veuillez contacter l'administrateur du site."
-              ()
-          in
-          let%lwt () = Toast.push (View.Toast.user_created new_user) in
-          Content.redirection Service.Admin.main
-      | Error errors ->
-          let%lwt () =
-            Lwt_list.iter_p (fun e -> Toast.push @@ View.Toast.conflict e) errors
-          in
-          Content.reload ()
-
-  let update_user =
-    let$ _user = Require.superuser in
-    fun id (username, (email, (password, (is_superuser, is_staff)))) ->
-      let username = String.strip username in
-      let email = String.strip email in
-      match%lwt
-        Model.User.update id ~username ~email ?password ~is_superuser ~is_staff ()
-      with
-      | Ok model ->
-          let%lwt () = Toast.push (View.Toast.user_updated model) in
-          Content.redirection Service.Admin.main
-      | Error errors ->
-          let%lwt () =
-            Lwt_list.iter_p (fun e -> Toast.push @@ View.Toast.conflict e) errors
-          in
-          Content.reload ()
-
-  let delete_user =
-    let$ _user = Require.superuser in
-    fun () id ->
-      let%lwt item = Model.User.find_and_delete id in
-      let%lwt () = Toast.push (View.Toast.user_deleted item) in
-      Content.reload ()
 end

@@ -24,10 +24,7 @@ let email address ?(a = []) ?(content = [ txt address ]) () =
   mailto_a address ~a:(a_class [ "email" ] :: a) content
 
 let extern_raw_a ?a:(a_ = []) ~href content =
-  raw_a
-    ~a:(a_target "_blank" :: a_rel [ `Noopener; `Noreferrer ] :: a_)
-    ~href
-    content
+  raw_a ~a:(a_target "_blank" :: a_rel [ `Noopener; `Noreferrer ] :: a_) ~href content
 
 let extern_a ?a:(a_ = []) ~service content get =
   a
@@ -184,6 +181,8 @@ let%client format_timestamp_ms timestamp_ms =
   else m##format_withFormat (Js.string "[Le] Do MMMM Y à H[h]mm") |> Js.to_string
 
 let time_ ?(a = []) time_ =
+  (* Implementation note: we need to use explicit casting on ?a parameter and the returned
+     value to avoid weak polymorphic types. *)
   let datetime =
     Time_ns.to_string_abs_trimmed ~zone:(Time_float.Zone.of_utc_offset ~hours:2)
     @@ Time_ns.prev_multiple
@@ -193,11 +192,15 @@ let time_ ?(a = []) time_ =
          ~can_equal_before:true (* For good measure, only useful is s=ms=ns=0 *)
          ()
   in
+  let a = (a :> Html_types.time_attrib attrib list_wrap) in
   let attr = a_datetime datetime :: a in
   let timestamp_ms = Time_ns.(Span.to_ms @@ to_span_since_epoch time_) in
-  Eliom_content.Html.C.node
-    ~init:(time ~a:attr [ txt datetime ])
-    [%client time ~a:~%attr [ txt @@ format_timestamp_ms ~%timestamp_ms ]]
+  let result =
+    Eliom_content.Html.C.node
+      ~init:(time ~a:attr [ txt datetime ])
+      [%client time ~a:~%attr [ txt @@ format_timestamp_ms ~%timestamp_ms ]]
+  in
+  (result : Html_types.time elt :> [> Html_types.time ] elt)
 
 (* Currently this does not allow post parameters. Use this with (possibly dynamically
    created) unit post services. This could be extended to support post parameters but that

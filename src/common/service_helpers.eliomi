@@ -7,6 +7,21 @@ val ( ** ) :
   ('a * 'c, 'd, 'b * 'e) P.params_type
 (** An alias of [P.( ** )] *)
 
+val root_service :
+  ( unit,
+    unit,
+    S.get,
+    S.att,
+    S.non_co,
+    S.non_ext,
+    S.reg,
+    [ `WithoutSuffix ],
+    unit,
+    unit,
+    S.non_ocaml )
+  S.t
+(** The root service of the site ([GET /]). *)
+
 module Subpath : sig
   type t
 

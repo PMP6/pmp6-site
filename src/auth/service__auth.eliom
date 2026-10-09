@@ -13,11 +13,7 @@ let login =
     ()
 
 let logout =
-  S.create_attached_post
-    ~csrf_safe:true
-    ~fallback:Skeleton.home_service
-    ~post_params:P.unit
-    ()
+  S.create_attached_post ~csrf_safe:true ~fallback:root_service ~post_params:P.unit ()
 
 let forbidden = S.create ~path:(path [ "acces-interdit" ]) ~meth:(S.Get P.unit) ()
 
@@ -51,49 +47,8 @@ module Settings = struct
     S.create_attached_post ~fallback:password_reset ~post_params:(P.string "password") ()
 end
 
-module Admin = struct
-  let path subpath = Skeleton.admin_path ("auth" :: subpath)
-  let main = S.create ~path:(path []) ~meth:(S.Get P.unit) ()
-  let user_creation = S.create ~path:(path [ "creation" ]) ~meth:(S.Get P.unit) ()
+(** {1 Administration}
 
-  let user_edition =
-    S.create
-      ~path:(path [ "edition" ])
-      ~meth:(S.Get (P.suffix @@ Model.User.Id.param "id"))
-      ()
-
-  let create_user =
-    S.create
-      ~path:No_path
-      ~csrf_safe:true
-      ~meth:
-        (S.Post
-           ( P.unit,
-             P.(
-               string "username"
-               ** string "email"
-               ** string "password"
-               ** bool "is_superuser"
-               ** bool "is_staff") ))
-      ()
-
-  let update_user =
-    S.create_attached_post
-      ~fallback:user_edition
-      ~csrf_safe:true
-      ~post_params:
-        P.(
-          string "username"
-          ** string "email"
-          ** neopt (string "password")
-          ** bool "is_superuser"
-          ** bool "is_staff")
-      ()
-
-  let delete_user =
-    S.create_attached_post
-      ~fallback:main
-      ~csrf_safe:true
-      ~post_params:(Model.User.Id.param "id")
-      ()
-end
+    User administration endpoints (creation, edition, listing, deletion) are defined in
+    {!Admin.Service.Auth_admin} rather than here to keep {!Auth} strictly focused on
+    authentication and prevent circular dependencies with {!Admin}. *)

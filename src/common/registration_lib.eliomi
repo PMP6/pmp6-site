@@ -21,7 +21,6 @@ type routes =
 
 val register_routes : (Content.page_components -> Html.doc Lwt.t) -> routes -> unit
 
-(** Register permanent HTTP 301 redirections from legacy paths to target services. *)
 val register_legacy_redirects :
   (string list
   * ( unit,
@@ -38,3 +37,4 @@ val register_legacy_redirects :
     Eliom_service.t)
   list ->
   unit
+(** Register permanent HTTP 301 redirections from legacy paths to target services. *)

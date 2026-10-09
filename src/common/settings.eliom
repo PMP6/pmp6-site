@@ -44,13 +44,6 @@ type t = {
 }
 [@@deriving sexp]
 
-let get_settings_file () =
-  (* Temporary implementation: find APPNAME.sexp in the same directory as the ocsigen
-     config file *)
-  let server_conf_file = Ocsigen_config.get_config_file () in
-  let dirname = Filename.dirname server_conf_file in
-  let basename = Pmp6.App.application_name ^ ".sexp" in
-  Filename.concat dirname basename
-
+let get_settings_file () = Site_config.settings_file ()
 let load_settings () = t_of_sexp @@ Sexp.load_sexp @@ get_settings_file ()
 let { smtp; database; email } = load_settings ()

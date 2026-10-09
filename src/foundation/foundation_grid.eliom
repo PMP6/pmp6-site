@@ -1,16 +1,16 @@
-module H = Html
+module H = Eliom_content.Html.D
 
 let ( <?> ) f opt = Option.map ~f opt
 
 (* Grid container *)
 
-let a_grid_container = H.a_class_ "grid-container"
+let a_grid_container = H.a_class [ "grid-container" ]
 
 (* Grid classes *)
 
-let a_x = H.a_class_ "grid-x"
-let a_margin_x = H.a_class_ "grid-margin-x"
-let a_padding_x = H.a_class_ "grid-padding-x"
+let a_x = H.a_class [ "grid-x" ]
+let a_margin_x = H.a_class [ "grid-margin-x" ]
+let a_padding_x = H.a_class [ "grid-padding-x" ]
 
 (* [size]-up-[n] classes allow for a short-hand way to define cell width at the grid
    level. A grid with eg. [medium-up-5] will display, on medium, 5 equally-sized cells on
@@ -18,9 +18,9 @@ let a_padding_x = H.a_class_ "grid-padding-x"
 
    These grid attributes shouldn't be used together with defined-size cells, that messes
    up the grid. *)
-let a_small_up n = H.a_class_ (Fmt.str "small-up-%d" n)
-let a_medium_up n = H.a_class_ (Fmt.str "medium-up-%d" n)
-let a_large_up n = H.a_class_ (Fmt.str "large-up-%d" n)
+let a_small_up n = H.a_class [ Fmt.str "small-up-%d" n ]
+let a_medium_up n = H.a_class [ Fmt.str "medium-up-%d" n ]
+let a_large_up n = H.a_class [ Fmt.str "large-up-%d" n ]
 
 (* Grid elements *)
 
