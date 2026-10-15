@@ -14,7 +14,7 @@ depends: [
   "caqti-driver-sqlite3"
   "caqti-lwt"
   "core"
-  "core_unix" # Needed for the manage dummy site
+  "core_unix" # Needed for the manage CLI
   "eliom"
   "fmt"
   "js_of_ocaml"

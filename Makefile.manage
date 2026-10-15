@@ -1,31 +1,20 @@
 ##----------------------------------------------------------------------
-## Management mock project specific compilation
+## Management CLI
 
 FIXTURES_DIR := manage/fixtures
+MANAGE       := PMP6_CONFIG_FILE=$(SEXP_IN) dune exec manage/manage.exe
 
-$(TEST_PREFIX)${ETCDIR}/${MANAGE_PROJECT_NAME}.conf: ${MANAGE_PROJECT_NAME}.conf.in Makefile.options | $(TEST_PREFIX)$(ETCDIR)
-	sed $(SED_ARGS) $(LOCAL_SED_ARGS) $< | sed -e "s|%%PREFIX%%|$(TEST_PREFIX)|g" > $@
+.PHONY: manage superuser fixtures fixtures-media
 
-MANAGE_CMA := _build/default/manage/pmp6_manage.cma
+superuser:
+	$(MANAGE) -- superuser
 
-.PHONY: $(TEST_PREFIX)$(LIBDIR)/$(MANAGE_PROJECT_NAME).cma
-$(TEST_PREFIX)$(LIBDIR)/$(MANAGE_PROJECT_NAME).cma: | $(TEST_PREFIX)$(LIBDIR)
-	dune build $(SERVER_CMAS) $(MANAGE_CMA)
-	ocamlc -a -o $@ $(GENERATE_DEBUG) $(SERVER_CMAS) $(MANAGE_CMA)
-
-.PHONY: manage manage.byte fixtures-media
-
-manage: fixtures-media manage.byte
-
-superuser :
-	$(MAKE) MANAGE_COMMAND=superuser manage
-
-fixtures:
-	$(MAKE) MANAGE_COMMAND=fixtures manage
+fixtures: fixtures-media
+	$(MANAGE) -- fixtures
 
 fixtures-media: $(FIXTURES_DIR)/media
 	mkdir -p $(LOCAL_STATIC)/media
 	cp -r $(FIXTURES_DIR)/media/* $(LOCAL_STATIC)/media
 
-manage.byte: $(addprefix $(TEST_PREFIX),$(ETCDIR)/$(MANAGE_PROJECT_NAME).conf $(ETCDIR)/$(PROJECT_NAME).sexp $(DIST_DIRS) $(LIBDIR)/$(MANAGE_PROJECT_NAME).cma)
-	$(OCSIGENSERVER) $(RUN_DEBUG) -c $<
+manage:
+	$(MANAGE)

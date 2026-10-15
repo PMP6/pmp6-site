@@ -4,9 +4,6 @@
 
 PROJECT_NAME := pmp6
 
-# Name of the mock eliom module for manage installation
-MANAGE_PROJECT_NAME := $(PROJECT_NAME)__manage
-
 ##----------------------------------------------------------------------
 ## Server findlib packages (used to generate ocsigenserver configuration)
 
@@ -65,7 +62,6 @@ LIBDIR := lib/${PROJECT_NAME}
 
 # Command pipe, eg. $ echo restart > $(INSTALL_PREFIX)$(CMDPIPE)
 CMDPIPE := var/run/${PROJECT_NAME}-cmd
-MANAGECMDPIPE := var/run/${MANAGE_PROJECT_NAME}-cmd
 
 # Ocsigenserver's logging files
 LOGDIR := var/log/${PROJECT_NAME}

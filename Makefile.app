@@ -52,7 +52,7 @@ $(addprefix $(TEST_PREFIX), $(DIST_DIRS)):
 ##----------------------------------------------------------------------
 ## Installing & Running
 
-.PHONY: install install.byte install.byte install.opt install.static install.etc install.lib install.lib.byte install.lib.opt run.byte run.opt
+.PHONY: install install.byte install.opt install.static install.etc install.lib install.lib.byte install.lib.opt run.byte run.opt
 
 install-unit:
 	cp pmp6-site.service /etc/systemd/system
@@ -79,7 +79,7 @@ install.static: $(TEST_PREFIX)$(ELIOMSTATICDIR)/$(PROJECT_NAME).js | $(PREFIX)$(
 install.etc: $(CONFIG_FILE) $(SEXP_FILE) | $(PREFIX)$(ETCDIR)
 	install -t $(PREFIX)$(ETCDIR) $^
 
-.PHONY:
+.PHONY: print-install-files
 print-install-files:
 	@echo $(PREFIX)$(LIBDIR)
 	@echo $(PREFIX)$(STATICFILESDIR)
@@ -106,8 +106,6 @@ EDIT_WARNING=DON\'T EDIT THIS FILE! It is generated from $(CONF_IN), edit that o
 SED_ARGS = -e "/^ *%%%/d"
 SED_ARGS += -e "s|%%PROJECT_NAME%%|$(PROJECT_NAME)|g"
 SED_ARGS += -e "s|%%CMDPIPE%%|%%PREFIX%%$(CMDPIPE)|g"
-SED_ARGS += -e "s|%%MANAGE_PROJECT_NAME%%|$(MANAGE_PROJECT_NAME)|g"
-SED_ARGS += -e "s|%%MANAGECMDPIPE%%|%%PREFIX%%$(MANAGECMDPIPE)|g"
 SED_ARGS += -e "s|%%LOGDIR%%|%%PREFIX%%$(LOGDIR)|g"
 SED_ARGS += -e "s|%%DATADIR%%|%%PREFIX%%$(DATADIR)|g"
 SED_ARGS += -e "s|%%LIBDIR%%|%%PREFIX%%$(LIBDIR)|g"
@@ -156,7 +154,7 @@ opt::
 include Makefile.compile
 
 ##----------------------------------------------------------------------
-## Management mock project specific compilation
+## Management CLI
 
 include Makefile.manage
 
@@ -171,7 +169,6 @@ clean:
 	-rm -f *.type_mli
 	-rm -f ${PROJECT_NAME}.js
 	-rm -f $(TEST_PREFIX)$(LIBDIR)/$(PROJECT_NAME).*
-	-rm -f $(TEST_PREFIX)$(LIBDIR)/$(MANAGE_PROJECT_NAME).*
 	-rm -f $(TEST_PREFIX)$(ELIOMSTATICDIR)/$(PROJECT_NAME)*.js
 distclean: clean
 	-rm -rf $(TEST_PREFIX)
