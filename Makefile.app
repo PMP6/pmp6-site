@@ -15,7 +15,6 @@ OCSIGENSERVER.OPT := ocsigenserver.opt
 ifeq ($(DEBUG),yes)
   GENERATE_DEBUG ?= -g
   RUN_DEBUG ?= --veryverbose
-  DEBUG_JS ?= -jsopt --pretty -jsopt --noinline -jsopt --debuginfo
 endif
 
 ##----------------------------------------------------------------------
@@ -38,8 +37,6 @@ SEXP_FILE         := $(TEST_PREFIX)$(ETCDIR)/$(PROJECT_NAME).sexp
 
 ##----------------------------------------------------------------------
 ## Testing
-
-DIST_FILES = $(ELIOMSTATICDIR)/$(PROJECT_NAME).js $(LIBDIR)/$(PROJECT_NAME).cma
 
 .PHONY: test.byte test.opt
 
@@ -176,18 +173,11 @@ clean:
 	-rm -f $(TEST_PREFIX)$(LIBDIR)/$(PROJECT_NAME).*
 	-rm -f $(TEST_PREFIX)$(LIBDIR)/$(MANAGE_PROJECT_NAME).*
 	-rm -f $(TEST_PREFIX)$(ELIOMSTATICDIR)/$(PROJECT_NAME)*.js
-	-rm -rf ${ELIOM_CLIENT_DIR} ${ELIOM_SERVER_DIR}
-
 distclean: clean
-	-rm -rf $(TEST_PREFIX) $(DEPSDIR) .depend
+	-rm -rf $(TEST_PREFIX)
 
 ##----------------------------------------------------------------------
 ## Format
 
 fmt:
 	dune fmt
-
-##----------------------------------------------------------------------
-## Dependencies
-
-include Makefile.depend
