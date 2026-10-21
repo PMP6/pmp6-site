@@ -12,10 +12,6 @@
 OCSIGENSERVER     := ocsigenserver
 OCSIGENSERVER.OPT := ocsigenserver.opt
 
-ifeq ($(DEBUG),yes)
-  GENERATE_DEBUG ?= -g
-  RUN_DEBUG ?= --veryverbose
-endif
 
 ##----------------------------------------------------------------------
 ## General
@@ -41,10 +37,10 @@ SEXP_FILE         := $(TEST_PREFIX)$(ETCDIR)/$(PROJECT_NAME).sexp
 .PHONY: test.byte test.opt
 
 test.byte:: byte | $(addprefix $(TEST_PREFIX),$(DIST_DIRS))
-	$(OCSIGENSERVER) $(RUN_DEBUG) -c $(TEST_CONFIG_FILE)
+	$(OCSIGENSERVER) -c $(TEST_CONFIG_FILE)
 
 test.opt:: opt | $(addprefix $(TEST_PREFIX),$(DIST_DIRS))
-	$(OCSIGENSERVER.OPT) $(RUN_DEBUG) -c $(TEST_CONFIG_FILE)
+	$(OCSIGENSERVER.OPT) -c $(TEST_CONFIG_FILE)
 
 $(addprefix $(TEST_PREFIX), $(DIST_DIRS)):
 	mkdir -p $@
@@ -93,10 +89,10 @@ $(addprefix $(PREFIX),$(DATADIR) $(LOGDIR) $(STATICFILESDIR) $(ELIOMSTATICDIR) $
 	install $(addprefix -o ,$(WWWUSER)) $(addprefix -g ,$(WWWGROUP)) -d $@
 
 run.byte:
-	$(OCSIGENSERVER) $(RUN_DEBUG) -c ${PREFIX}${ETCDIR}/${PROJECT_NAME}.conf
+	$(OCSIGENSERVER) -c ${PREFIX}${ETCDIR}/${PROJECT_NAME}.conf
 
 run.opt:
-	$(OCSIGENSERVER.OPT) $(RUN_DEBUG) -c ${PREFIX}${ETCDIR}/${PROJECT_NAME}.conf
+	$(OCSIGENSERVER.OPT) -c ${PREFIX}${ETCDIR}/${PROJECT_NAME}.conf
 
 ##----------------------------------------------------------------------
 ## Config files
@@ -117,11 +113,7 @@ SED_ARGS += -e "s|%%DEFAULT_HTTP_PORT%%|$(DEFAULT_HTTP_PORT)|g"
 SED_ARGS += -e "s|%%DEFAULT_HTTPS_PORT%%|$(DEFAULT_HTTPS_PORT)|g"
 SED_ARGS += -e "s|%%DEFAULT_PROTOCOL%%|$(DEFAULT_PROTOCOL)|g"
 
-ifeq ($(DEBUG),yes)
-  SED_ARGS += -e "s|%%DEBUGMODE%%|\<debugmode /\>|g"
-else
-  SED_ARGS += -e "s|%%DEBUGMODE%%||g"
-endif
+SED_ARGS += -e "s|%%DEBUGMODE%%||g"
 
 LOCAL_SED_ARGS := -e "s|%%PORT%%|$(TEST_PORT)|g"
 LOCAL_SED_ARGS += -e "s|%%STATICFILESDIR%%|$(LOCAL_STATIC)|g"
@@ -145,11 +137,9 @@ $(SEXP_FILE): $(SEXP_IN) | $(TEST_PREFIX)$(ETCDIR)
 
 config-files: $(CONFIG_FILE) $(TEST_CONFIG_FILE) $(SEXP_FILE) $(TEST_PREFIX)$(ELIOMSTATICDIR)/${PROJECT_NAME}.js
 
-byte::
-	$(MAKE) config-files
+byte:: config-files
 
-opt::
-	$(MAKE) config-files
+opt:: config-files
 
 include Makefile.compile
 
@@ -165,9 +155,6 @@ include Makefile.manage
 
 clean:
 	dune clean
-	-rm -f *.cm[ioax] *.cmxa *.cmxs *.o *.a *.annot
-	-rm -f *.type_mli
-	-rm -f ${PROJECT_NAME}.js
 	-rm -f $(TEST_PREFIX)$(LIBDIR)/$(PROJECT_NAME).*
 	-rm -f $(TEST_PREFIX)$(ELIOMSTATICDIR)/$(PROJECT_NAME)*.js
 distclean: clean

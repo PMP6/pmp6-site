@@ -11,12 +11,12 @@ SERVER_CMXAS := $(foreach lib,$(SERVER_LIBS),_build/default/src/$(lib)/pmp6_$(li
 .PHONY: $(TEST_PREFIX)$(LIBDIR)/$(PROJECT_NAME).cma
 $(TEST_PREFIX)$(LIBDIR)/$(PROJECT_NAME).cma: | $(TEST_PREFIX)$(LIBDIR)
 	dune build $(SERVER_CMAS)
-	ocamlc -a -o $@ $(GENERATE_DEBUG) $(SERVER_CMAS)
+	ocamlc -a -o $@ $(SERVER_CMAS)
 
 .PHONY: $(TEST_PREFIX)$(LIBDIR)/$(PROJECT_NAME).cmxs
 $(TEST_PREFIX)$(LIBDIR)/$(PROJECT_NAME).cmxs: | $(TEST_PREFIX)$(LIBDIR)
 	dune build $(SERVER_CMXAS)
-	ocamlopt -shared -linkall -o $@ $(GENERATE_DEBUG) $(SERVER_CMXAS)
+	ocamlopt -shared -linkall -o $@ $(SERVER_CMXAS)
 
 ##----------------------------------------------------------------------
 ## Client side compilation
