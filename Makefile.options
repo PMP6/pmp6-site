@@ -5,41 +5,11 @@
 PROJECT_NAME := pmp6
 
 ##----------------------------------------------------------------------
-## Server findlib packages (used to generate ocsigenserver configuration)
-
-SERVER_PACKAGES := \
-	argon2 \
-	base64 \
-	caqti-driver-sqlite3 \
-	caqti-lwt.unix \
-	caqti.classic \
-	core \
-	core_unix \
-	fmt \
-	js_of_ocaml-ppx_deriving_json \
-	letters \
-	logs \
-	lwt_ppx \
-	markup \
-	mrmime \
-	omd \
-	ppx_let \
-	ppx_sexp_conv \
-	uunf.string \
-	uuseg.string
-
-##----------------------------------------------------------------------
 ## Ocsigenserver configuration
 
 # User to run server with (make run.*)
 WWWUSER := thibault
 WWWGROUP := thibault
-
-# Port for running the server (make run.*)
-PORT := 8888
-
-# Port for testing (make test.*)
-TEST_PORT := 8080
 
 ##----------------------------------------------------------------------
 ## The installation tree
@@ -54,14 +24,8 @@ PREFIX := /usr/local/
 # Local folder for make test.* (must end with /)
 TEST_PREFIX := local/
 
-# Configuration file $(PROJECT_NAME).conf
+# Configuration file $(PROJECT_NAME).sexp
 ETCDIR := etc/${PROJECT_NAME}
-
-# Project's library $(PROJECT_NAME).cma (cmxs)
-LIBDIR := lib/${PROJECT_NAME}
-
-# Command pipe, eg. $ echo restart > $(INSTALL_PREFIX)$(CMDPIPE)
-CMDPIPE := var/run/${PROJECT_NAME}-cmd
 
 # Ocsigenserver's logging files
 LOGDIR := var/log/${PROJECT_NAME}
@@ -77,10 +41,3 @@ ELIOMSTATICDIR := var/www/${PROJECT_NAME}/eliom
 
 # Directory with files to be statically served
 LOCAL_STATIC := dist
-
-##----------------------------------------------------------------------
-## Debugging settings
-
-# Debug application (yes/no): Debugging info in compilation,
-# JavaScript, ocsigenserver
-DEBUG := no

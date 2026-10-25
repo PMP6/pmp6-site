@@ -1,22 +1,16 @@
 ##----------------------------------------------------------------------
 ## Server side compilation
 
-byte:: $(TEST_PREFIX)$(LIBDIR)/${PROJECT_NAME}.cma
-opt:: $(TEST_PREFIX)$(LIBDIR)/${PROJECT_NAME}.cmxs
+byte:: server/main.bc
+opt:: server/main.exe
 
-SERVER_LIBS := site_config foundation common auth admin news app
-SERVER_CMAS := $(foreach lib,$(SERVER_LIBS),_build/default/src/$(lib)/pmp6_$(lib).cma)
-SERVER_CMXAS := $(foreach lib,$(SERVER_LIBS),_build/default/src/$(lib)/pmp6_$(lib).cmxa)
+.PHONY: server/main.bc
+server/main.bc:
+	dune build $@
 
-.PHONY: $(TEST_PREFIX)$(LIBDIR)/$(PROJECT_NAME).cma
-$(TEST_PREFIX)$(LIBDIR)/$(PROJECT_NAME).cma: | $(TEST_PREFIX)$(LIBDIR)
-	dune build $(SERVER_CMAS)
-	ocamlc -a -o $@ $(SERVER_CMAS)
-
-.PHONY: $(TEST_PREFIX)$(LIBDIR)/$(PROJECT_NAME).cmxs
-$(TEST_PREFIX)$(LIBDIR)/$(PROJECT_NAME).cmxs: | $(TEST_PREFIX)$(LIBDIR)
-	dune build $(SERVER_CMXAS)
-	ocamlopt -shared -linkall -o $@ $(SERVER_CMXAS)
+.PHONY: server/main.exe
+server/main.exe:
+	dune build $@
 
 ##----------------------------------------------------------------------
 ## Client side compilation

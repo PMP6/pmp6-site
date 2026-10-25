@@ -10,7 +10,6 @@
 ;;
 ;; MAKE THE ACTUAL SECRET FILE NON READABLE BY OTHERS
 ;;
-;; See also Makefile.local.example for the web server configuration
 
 ((smtp
   ((host ssl0.ovh.net)
@@ -27,4 +26,14 @@
   ((uri "sqlite3:/var/local/pmp6/pmp6.db")
    ;; (uri sqlite3:pmp6_beta.db)
    ;; (uri sqlite3:pmp6_test.db)
-   )))
+   ))
+ ;; Optional server configuration (all fields have sensible defaults):
+ ;; (server
+ ;;  ((port 8080)                            ;; local socket/listen port (e.g. 8888 in prod behind reverse proxy)
+ ;;   (public_url "http://localhost:8080")   ;; base public URL seen by browsers (e.g. "https://pmp6.fr" in prod)
+ ;;   (log_dir "local/var/log/pmp6")
+ ;;   (data_dir "local/var/data/pmp6")
+ ;;   (static_dirs ("dist" "local/var/www/pmp6/eliom"))
+ ;;   (debug false)                          ;; Eliom HTML backtraces on 500 error pages
+ ;;   (log_level warning)))                  ;; app | error | warning | info | debug
+ )

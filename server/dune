@@ -1,0 +1,26 @@
+(executable
+ (name main)
+ (public_name pmp6)
+ (modes byte exe)
+ (flags
+  (:standard -open Core))
+ (libraries
+  core
+  core_unix
+  logs
+  eliom.server
+  ocsipersist-sqlite
+  re
+  re.pcre
+  ocsigenserver.ext.staticmod
+  ocsigenserver.ext.deflatemod
+  pmp6_common
+  pmp6_app)
+ (preprocess
+  (pps
+   lwt_ppx
+   js_of_ocaml-ppx_deriving_json
+   ocsigen-ppx-rpc
+   eliom.ppx.server
+   --
+   --rpc-raw)))

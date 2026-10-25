@@ -1,2 +1,0 @@
-#!/bin/sh
-echo shutdown | sudo tee /usr/local/var/run/pmp6-cmd

@@ -6,27 +6,14 @@
 ##----------------------------------------------------------------------
 
 ##----------------------------------------------------------------------
-##                Internals
-
-## Required binaries
-OCSIGENSERVER     := ocsigenserver
-OCSIGENSERVER.OPT := ocsigenserver.opt
-
-
-##----------------------------------------------------------------------
 ## General
 
 .PHONY: all byte opt
 
 all:: byte opt
 
-DIST_DIRS          := $(ETCDIR) $(DATADIR) $(LIBDIR) $(LOGDIR) \
-		      $(STATICFILESDIR) $(ELIOMSTATICDIR) \
-		      $(shell dirname $(CMDPIPE))
-
-CONF_IN           := $(PROJECT_NAME).conf.in
-CONFIG_FILE       := $(TEST_PREFIX)$(ETCDIR)/$(PROJECT_NAME).conf
-TEST_CONFIG_FILE  := $(TEST_PREFIX)$(ETCDIR)/$(PROJECT_NAME)-test.conf
+DIST_DIRS          := $(ETCDIR) $(DATADIR) $(LOGDIR) \
+		      $(STATICFILESDIR) $(ELIOMSTATICDIR)
 
 SEXP_IN           := $(PROJECT_NAME).sexp
 SEXP_FILE         := $(TEST_PREFIX)$(ETCDIR)/$(PROJECT_NAME).sexp
@@ -37,10 +24,10 @@ SEXP_FILE         := $(TEST_PREFIX)$(ETCDIR)/$(PROJECT_NAME).sexp
 .PHONY: test.byte test.opt
 
 test.byte:: byte | $(addprefix $(TEST_PREFIX),$(DIST_DIRS))
-	$(OCSIGENSERVER) -c $(TEST_CONFIG_FILE)
+	PMP6_CONFIG_FILE=$(SEXP_FILE) dune exec server/main.bc
 
 test.opt:: opt | $(addprefix $(TEST_PREFIX),$(DIST_DIRS))
-	$(OCSIGENSERVER.OPT) -c $(TEST_CONFIG_FILE)
+	PMP6_CONFIG_FILE=$(SEXP_FILE) dune exec server/main.exe
 
 $(addprefix $(TEST_PREFIX), $(DIST_DIRS)):
 	mkdir -p $@
@@ -48,84 +35,54 @@ $(addprefix $(TEST_PREFIX), $(DIST_DIRS)):
 ##----------------------------------------------------------------------
 ## Installing & Running
 
-.PHONY: install install.byte install.opt install.static install.etc install.lib install.lib.byte install.lib.opt run.byte run.opt
+.PHONY: install install.byte install.opt install.static install.etc install.bin install.bin.byte install.bin.opt run.byte run.opt
 
 install-unit:
 	cp pmp6-site.service /etc/systemd/system
 
-install: install.byte install.opt
+install: install.opt
 
-install.byte: byte install.lib.byte install.etc install.static | $(addprefix $(PREFIX),$(DATADIR) $(LOGDIR) $(shell dirname $(CMDPIPE)))
+install.byte: byte install.bin.byte install.etc install.static | $(addprefix $(PREFIX),$(DATADIR) $(LOGDIR))
 
-install.opt: opt install.lib.opt install.etc install.static | $(addprefix $(PREFIX),$(DATADIR) $(LOGDIR) $(shell dirname $(CMDPIPE)))
+install.opt: opt install.bin.opt install.etc install.static | $(addprefix $(PREFIX),$(DATADIR) $(LOGDIR))
 
-install.lib: install.lib.byte install.lib.opt
+install.bin: install.bin.opt
 
-install.lib.byte: $(TEST_PREFIX)$(LIBDIR)/$(PROJECT_NAME).cma | $(PREFIX)$(LIBDIR)
-	install $< $(PREFIX)$(LIBDIR)
+install.bin.byte: server/main.bc | $(PREFIX)bin
+	install -m 755 _build/default/$< $(PREFIX)bin/$(PROJECT_NAME)
 
-install.lib.opt: $(TEST_PREFIX)$(LIBDIR)/$(PROJECT_NAME).cmxs | $(PREFIX)$(LIBDIR)
-	install $< $(PREFIX)$(LIBDIR)
+install.bin.opt: server/main.exe | $(PREFIX)bin
+	install -m 755 _build/default/$< $(PREFIX)bin/$(PROJECT_NAME)
 
 install.static: $(TEST_PREFIX)$(ELIOMSTATICDIR)/$(PROJECT_NAME).js | $(PREFIX)$(STATICFILESDIR) $(PREFIX)$(ELIOMSTATICDIR)
 	cp -r $(LOCAL_STATIC)/* $(PREFIX)$(STATICFILESDIR)
 	[ -z $(WWWUSER) ] || chown -R $(WWWUSER):$(WWWGROUP) $(PREFIX)$(STATICFILESDIR)
 	install $(addprefix -o ,$(WWWUSER)) $(addprefix -g ,$(WWWGROUP)) $< $(PREFIX)$(ELIOMSTATICDIR)
 
-install.etc: $(CONFIG_FILE) $(SEXP_FILE) | $(PREFIX)$(ETCDIR)
+install.etc: $(SEXP_FILE) | $(PREFIX)$(ETCDIR)
 	install -t $(PREFIX)$(ETCDIR) $^
 
 .PHONY: print-install-files
 print-install-files:
-	@echo $(PREFIX)$(LIBDIR)
+	@echo $(PREFIX)bin/$(PROJECT_NAME)
 	@echo $(PREFIX)$(STATICFILESDIR)
 	@echo $(PREFIX)$(ELIOMSTATICDIR)
 	@echo $(PREFIX)$(ETCDIR)
 
-$(addprefix $(PREFIX),$(ETCDIR) $(LIBDIR)):
+$(addprefix $(PREFIX),$(ETCDIR) bin):
 	install -d $@
 
-$(addprefix $(PREFIX),$(DATADIR) $(LOGDIR) $(STATICFILESDIR) $(ELIOMSTATICDIR) $(shell dirname $(CMDPIPE))):
+$(addprefix $(PREFIX),$(DATADIR) $(LOGDIR) $(STATICFILESDIR) $(ELIOMSTATICDIR)):
 	install $(addprefix -o ,$(WWWUSER)) $(addprefix -g ,$(WWWGROUP)) -d $@
 
 run.byte:
-	$(OCSIGENSERVER) -c ${PREFIX}${ETCDIR}/${PROJECT_NAME}.conf
+	PMP6_CONFIG_FILE=${PREFIX}${ETCDIR}/${PROJECT_NAME}.sexp dune exec server/main.bc
 
 run.opt:
-	$(OCSIGENSERVER.OPT) -c ${PREFIX}${ETCDIR}/${PROJECT_NAME}.conf
+	PMP6_CONFIG_FILE=${PREFIX}${ETCDIR}/${PROJECT_NAME}.sexp dune exec server/main.exe
 
 ##----------------------------------------------------------------------
 ## Config files
-
-FINDLIB_PACKAGES=$(patsubst %,\<extension\ findlib-package=\"%\"\ /\>,$(SERVER_PACKAGES))
-EDIT_WARNING=DON\'T EDIT THIS FILE! It is generated from $(CONF_IN), edit that one, or the variables in Makefile.options
-SED_ARGS = -e "/^ *%%%/d"
-SED_ARGS += -e "s|%%PROJECT_NAME%%|$(PROJECT_NAME)|g"
-SED_ARGS += -e "s|%%CMDPIPE%%|%%PREFIX%%$(CMDPIPE)|g"
-SED_ARGS += -e "s|%%LOGDIR%%|%%PREFIX%%$(LOGDIR)|g"
-SED_ARGS += -e "s|%%DATADIR%%|%%PREFIX%%$(DATADIR)|g"
-SED_ARGS += -e "s|%%LIBDIR%%|%%PREFIX%%$(LIBDIR)|g"
-SED_ARGS += -e "s|%%WARNING%%|$(EDIT_WARNING)|g"
-SED_ARGS += -e "s|%%PACKAGES%%|$(FINDLIB_PACKAGES)|g"
-SED_ARGS += -e "s|%%ELIOMSTATICDIR%%|%%PREFIX%%$(ELIOMSTATICDIR)|g"
-SED_ARGS += -e "s|%%DEFAULT_HOSTNAME%%|$(HOSTNAME)|g"
-SED_ARGS += -e "s|%%DEFAULT_HTTP_PORT%%|$(DEFAULT_HTTP_PORT)|g"
-SED_ARGS += -e "s|%%DEFAULT_HTTPS_PORT%%|$(DEFAULT_HTTPS_PORT)|g"
-SED_ARGS += -e "s|%%DEFAULT_PROTOCOL%%|$(DEFAULT_PROTOCOL)|g"
-
-SED_ARGS += -e "s|%%DEBUGMODE%%||g"
-
-LOCAL_SED_ARGS := -e "s|%%PORT%%|$(TEST_PORT)|g"
-LOCAL_SED_ARGS += -e "s|%%STATICFILESDIR%%|$(LOCAL_STATIC)|g"
-
-GLOBAL_SED_ARGS := -e "s|%%PORT%%|$(PORT)|g"
-GLOBAL_SED_ARGS += -e "s|%%STATICFILESDIR%%|%%PREFIX%%$(STATICFILESDIR)|g"
-
-$(CONFIG_FILE): $(CONF_IN) Makefile.options | $(TEST_PREFIX)$(ETCDIR)
-	sed $(SED_ARGS) $(GLOBAL_SED_ARGS) $< | sed -e "s|%%PREFIX%%|$(PREFIX)|g" > $@
-
-$(TEST_CONFIG_FILE): $(CONF_IN) Makefile.options | $(TEST_PREFIX)$(ETCDIR)
-	sed $(SED_ARGS) $(LOCAL_SED_ARGS) $< | sed -e "s|%%PREFIX%%|$(TEST_PREFIX)|g" > $@
 
 $(SEXP_FILE): $(SEXP_IN) | $(TEST_PREFIX)$(ETCDIR)
 	install $< $@
@@ -135,7 +92,7 @@ $(SEXP_FILE): $(SEXP_IN) | $(TEST_PREFIX)$(ETCDIR)
 
 .PHONY: config-files
 
-config-files: $(CONFIG_FILE) $(TEST_CONFIG_FILE) $(SEXP_FILE) $(TEST_PREFIX)$(ELIOMSTATICDIR)/${PROJECT_NAME}.js
+config-files: $(SEXP_FILE) $(TEST_PREFIX)$(ELIOMSTATICDIR)/${PROJECT_NAME}.js
 
 byte:: config-files
 
@@ -155,7 +112,6 @@ include Makefile.manage
 
 clean:
 	dune clean
-	-rm -f $(TEST_PREFIX)$(LIBDIR)/$(PROJECT_NAME).*
 	-rm -f $(TEST_PREFIX)$(ELIOMSTATICDIR)/$(PROJECT_NAME)*.js
 distclean: clean
 	-rm -rf $(TEST_PREFIX)

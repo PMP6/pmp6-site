@@ -14,16 +14,17 @@ let combine { passed = p1; skipped = s1 } { passed = p2; skipped = s2 } =
 
 let check_unit ?(if_ = true) name run_test () =
   if if_ then (
-    Log.logf "Running config check `%s`..." name;
+    Log.app (fun m -> m "Running config check `%s`..." name);
     match%lwt run_test () with
     | () ->
-        Log.logf "Config check `%s` passed." name;
+        Log.app (fun m -> m "Config check `%s` passed." name);
         Lwt.return one_passed
     | exception e ->
-        Log.logf "Config check `%s` failed with error: %s" name (Exn.to_string e);
+        Log.err (fun m ->
+            m "Config check `%s` failed with error: %s" name (Exn.to_string e));
         Lwt.fail e)
   else (
-    Log.logf "Skipping disabled check `%s`" name;
+    Log.app (fun m -> m "Skipping disabled check `%s`" name);
     Lwt.return one_skipped)
 
 let check_bool ?if_ name run_test =
@@ -46,20 +47,15 @@ let tests =
     check_ignore "smoke news model" News.Model.all;
   ]
 
-let log_root_uri () =
-  Log.logf
-    "Site will now be available on %s"
-    (Eliom_uri.make_string_uri ~absolute:true ~service:Service_helpers.root_service ())
-
-let () =
-  Log.logf "Running configuration checks...";
+let run () =
+  Log.app (fun m -> m "Running configuration checks...");
   match Lwt_main.run @@ check_list tests with
   | { passed; skipped } ->
-      Log.logf
-        "All configuration checks successful (%d passed, %d skipped)."
-        passed
-        skipped;
-      log_root_uri ()
-  | exception _ ->
-      Log.logf "At least one configuration check failed. Now stopping the server.";
-      exit 0
+      Log.app (fun m ->
+          m "All configuration checks successful (%d passed, %d skipped)." passed skipped)
+  | exception e ->
+      Log.err (fun m ->
+          m
+            "At least one configuration check failed (%s). Now stopping the server."
+            (Exn.to_string e));
+      exit 1

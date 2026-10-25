@@ -1,0 +1,67 @@
+[@@@warning "-unused-module"]
+
+module%shared Pmp6 = Pmp6 (* Forcing linker inclusion *)
+
+let ignored_get_params =
+  let string = "utm_[a-z]*|[a-z]*clid|li_fat_id" in
+  (string, Re.(compile @@ seq [ start; Pcre.re string; stop ]))
+
+let%server _ =
+  let server = Settings.server in
+  let dirs_to_create = server.log_dir :: server.data_dir :: server.static_dirs in
+  List.iter dirs_to_create ~f:(fun d -> try Core_unix.mkdir_p d with _ -> ());
+  Logs.set_level ~all:true (Some server.log_level);
+  Log.init_server_reporter ~log_dir:server.log_dir;
+  Config_check.run ();
+  let log_root_uri () =
+    Log.app (fun m ->
+        m
+          "Site will now be available on %s"
+          (Eliom_uri.make_string_uri
+             ~absolute:true
+             ~service:Service_helpers.root_service
+             ()))
+  in
+  let static_instructions =
+    List.map server.static_dirs ~f:(fun dir -> Staticmod.run ~dir ())
+  in
+  (* Ocsigen Server defaults [command_pipe] to an internal OPAM path that may not exist,
+     emitting a warning if missing. Since standalone executables managed by systemd do not
+     use the pipe, we provide a dummy path in /tmp to satisfy Ocsigen without cluttering
+     our config schema. *)
+  let command_pipe =
+    Stdlib.Filename.concat
+      (Stdlib.Filename.get_temp_dir_name ())
+      (Printf.sprintf "%s-cmd" Site_config.name)
+  in
+  let verbose = match server.log_level with Logs.Warning -> Some () | _ -> None in
+  let veryverbose = match server.log_level with Logs.Info -> Some () | _ -> None in
+  let debug = match server.log_level with Logs.Debug -> Some () | _ -> None in
+  Ocsigen_server.start
+    ~ports:[ (`All, server.port) ]
+    ?verbose
+    ?veryverbose
+    ?debug
+    ~command_pipe
+    ~debugmode:server.debug
+    ~logdir:server.log_dir
+    ~datadir:server.data_dir
+    ~usedefaulthostname:true
+    [
+      Ocsigen_server.host
+        ~default_hostname:(Settings.Server.public_hostname server)
+        ~default_httpport:(Settings.Server.public_http_port server)
+        ~default_httpsport:(Settings.Server.public_https_port server)
+        ~default_protocol_is_https:(Settings.Server.public_is_https server)
+        ~charset_assoc:(Ocsigen_charset_mime.empty_charset_assoc ~default:"utf-8" ())
+        (static_instructions
+        @ [
+            Eliom.run ~application_script:(false, true) ~ignored_get_params ();
+            (* Startup hook: runs once after Eliom links the site, returning a passthrough
+               handler *)
+            (fun _ _ _ ->
+              log_root_uri ();
+              fun _ -> Lwt.return Ocsigen_extensions.Ext_do_nothing);
+            Deflatemod.run ~mode:(`Only [ `Extension ".css"; `Extension ".js" ]) ();
+          ]);
+    ]

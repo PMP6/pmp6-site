@@ -92,11 +92,12 @@ let send
     | exception exn ->
         if nb_future_tries >= 1 then
           let () =
-            Log.logf
-              "Email sending failed (%a), %d tries remaining.@."
-              Exn.pp
-              exn
-              nb_future_tries
+            Log.warn (fun m ->
+                m
+                  "Email sending failed (%a), %d tries remaining.@."
+                  Exn.pp
+                  exn
+                  nb_future_tries)
           in
           let%lwt () = Lwt_unix.sleep 1.0 in
           aux (nb_future_tries - 1)

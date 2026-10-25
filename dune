@@ -1,1 +1,1 @@
-(dirs src tools gen client manage)
+(dirs src tools gen client manage server)

@@ -5,8 +5,7 @@
    paths. *)
 
 let root = "../../.." (* cwd is _build/default/gen; this is the repo root *)
-let skip_dirs = [ "tools"; "gen"; "client"; "assets"; "static"; "local" ]
-let skip_files = [ "pmp6_main.eliom" ]
+let skip_dirs = [ "tools"; "gen"; "client"; "server"; "assets"; "static"; "local" ]
 
 let rec walk dir acc =
   Array.fold_left
@@ -15,7 +14,6 @@ let rec walk dir acc =
       if entry.[0] = '.' || entry.[0] = '_' || Filename.check_suffix entry "~" then acc
       else if Sys.is_directory (Filename.concat root path) then
         if List.mem entry skip_dirs then acc else walk path acc
-      else if List.mem entry skip_files then acc
       else acc @ [ path ])
     acc
     (Sys.readdir (Filename.concat root dir))
