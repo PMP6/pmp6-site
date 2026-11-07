@@ -11,7 +11,6 @@
   eliom.server
   ocsipersist-sqlite
   re
-  re.pcre
   ocsigenserver.ext.staticmod
   ocsigenserver.ext.deflatemod
   pmp6_common

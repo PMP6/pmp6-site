@@ -2,7 +2,7 @@
  (names pmp6)
  (modes js byte)
  (flags
-  (:standard -open Core -w -33-22-34-32 -warn-error -a))
+  (:standard -open Core))
  (preprocess
   (pps js_of_ocaml-ppx lwt_ppx))
  (js_of_ocaml

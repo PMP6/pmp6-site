@@ -1,7 +1,6 @@
 [%%client.start]
 
 open Js_of_ocaml
-open Moment_intf
 
 (* Parse *)
 

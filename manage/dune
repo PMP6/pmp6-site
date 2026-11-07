@@ -5,7 +5,7 @@
  (modes byte exe)
  (modules :standard)
  (flags
-  (:standard -w +a-4-40-41-42-44-45-48-58-59-70 -warn-error -a -open Core))
+  (:standard -open Core))
  (libraries core fmt ocsipersist-sqlite pmp6_auth pmp6_news)
  (preprocess
   (pps lwt_ppx ppx_let ppx_sexp_conv)))

@@ -19,5 +19,5 @@ val param :
 
 [%%client.start]
 
-val render_from_md : string -> [> Html_types.div_content ] Html.elt list Lwt.t
+val render_from_md : string -> Html_types.div_content Html.elt list Lwt.t
 (** Rendering is done on the server *)
