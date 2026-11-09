@@ -16,33 +16,12 @@ let rec walk dir acc =
     acc
     (Sys.readdir (Filename.concat root dir))
 
-let contains_sub s sub =
-  let sub_len = String.length sub in
-  let s_len = String.length s in
-  let rec loop i =
-    if i + sub_len > s_len then false
-    else if String.sub s i sub_len = sub then true
-    else loop (i + 1)
-  in
-  loop 0
-
-let has_client_code path =
-  try
-    let ch = open_in (Filename.concat root path) in
-    let len = in_channel_length ch in
-    let s = really_input_string ch len in
-    close_in ch;
-    contains_sub s "client" || contains_sub s "shared"
-  with _ -> false
-
 let () =
   let all_files = walk "src" [] |> List.sort compare in
   let client_modules =
     all_files
     |> List.filter (fun p ->
-        Filename.check_suffix p ".eliom"
-        && Filename.basename p <> "pmp6.eliom"
-        && has_client_code p)
+        Filename.check_suffix p ".eliom" && Filename.basename p <> "pmp6.eliom")
     |> List.map (fun p ->
         String.capitalize_ascii (Filename.chop_suffix (Filename.basename p) ".eliom"))
     |> List.sort_uniq compare
