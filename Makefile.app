@@ -10,7 +10,7 @@
 
 .PHONY: all byte opt
 
-all:: byte opt
+all: byte opt
 
 DIST_DIRS          := $(ETCDIR) $(DATADIR) $(LOGDIR) \
 		      $(STATICFILESDIR) $(ELIOMSTATICDIR)
@@ -23,10 +23,10 @@ SEXP_FILE         := $(TEST_PREFIX)$(ETCDIR)/$(PROJECT_NAME).sexp
 
 .PHONY: test.byte test.opt
 
-test.byte:: byte | $(addprefix $(TEST_PREFIX),$(DIST_DIRS))
+test.byte: byte | $(addprefix $(TEST_PREFIX),$(DIST_DIRS))
 	PMP6_CONFIG_FILE=$(SEXP_FILE) dune exec server/main.bc
 
-test.opt:: opt | $(addprefix $(TEST_PREFIX),$(DIST_DIRS))
+test.opt: opt | $(addprefix $(TEST_PREFIX),$(DIST_DIRS))
 	PMP6_CONFIG_FILE=$(SEXP_FILE) dune exec server/main.exe
 
 $(addprefix $(TEST_PREFIX), $(DIST_DIRS)):
@@ -48,16 +48,16 @@ install.opt: opt install.bin.opt install.etc install.static | $(addprefix $(PREF
 
 install.bin: install.bin.opt
 
-install.bin.byte: server/main.bc | $(PREFIX)bin
-	install -m 755 _build/default/$< $(PREFIX)bin/$(PROJECT_NAME)
+install.bin.byte: byte | $(PREFIX)bin
+	install -m 755 _build/default/server/main.bc $(PREFIX)bin/$(PROJECT_NAME)
 
-install.bin.opt: server/main.exe | $(PREFIX)bin
-	install -m 755 _build/default/$< $(PREFIX)bin/$(PROJECT_NAME)
+install.bin.opt: opt | $(PREFIX)bin
+	install -m 755 _build/default/server/main.exe $(PREFIX)bin/$(PROJECT_NAME)
 
-install.static: $(TEST_PREFIX)$(ELIOMSTATICDIR)/$(PROJECT_NAME).js | $(PREFIX)$(STATICFILESDIR) $(PREFIX)$(ELIOMSTATICDIR)
+install.static: | $(PREFIX)$(STATICFILESDIR) $(PREFIX)$(ELIOMSTATICDIR)
 	cp -r $(LOCAL_STATIC)/* $(PREFIX)$(STATICFILESDIR)
 	[ -z $(WWWUSER) ] || chown -R $(WWWUSER):$(WWWGROUP) $(PREFIX)$(STATICFILESDIR)
-	install $(addprefix -o ,$(WWWUSER)) $(addprefix -g ,$(WWWGROUP)) $< $(PREFIX)$(ELIOMSTATICDIR)
+	install $(addprefix -o ,$(WWWUSER)) $(addprefix -g ,$(WWWGROUP)) _build/default/client/$(PROJECT_NAME).js $(PREFIX)$(ELIOMSTATICDIR)
 
 install.etc: $(SEXP_FILE) | $(PREFIX)$(ETCDIR)
 	install -t $(PREFIX)$(ETCDIR) $^
@@ -90,15 +90,13 @@ $(SEXP_FILE): $(SEXP_IN) | $(TEST_PREFIX)$(ETCDIR)
 ##----------------------------------------------------------------------
 ## Compilation
 
-.PHONY: config-files
+byte: $(SEXP_FILE) | $(TEST_PREFIX)$(ELIOMSTATICDIR)
+	dune build @byte
+	cp -f _build/default/client/$(PROJECT_NAME).js $(TEST_PREFIX)$(ELIOMSTATICDIR)/$(PROJECT_NAME).js
 
-config-files: $(SEXP_FILE) $(TEST_PREFIX)$(ELIOMSTATICDIR)/${PROJECT_NAME}.js
-
-byte:: config-files
-
-opt:: config-files
-
-include Makefile.compile
+opt: $(SEXP_FILE) | $(TEST_PREFIX)$(ELIOMSTATICDIR)
+	dune build @opt
+	cp -f _build/default/client/$(PROJECT_NAME).js $(TEST_PREFIX)$(ELIOMSTATICDIR)/$(PROJECT_NAME).js
 
 ##----------------------------------------------------------------------
 ## Management CLI
@@ -112,7 +110,7 @@ include Makefile.manage
 
 clean:
 	dune clean
-	-rm -f $(TEST_PREFIX)$(ELIOMSTATICDIR)/$(PROJECT_NAME)*.js
+	-rm -f $(TEST_PREFIX)$(ELIOMSTATICDIR)/$(PROJECT_NAME).js
 distclean: clean
 	-rm -rf $(TEST_PREFIX)
 

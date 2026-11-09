@@ -10,4 +10,7 @@
   (flags :standard --enable with-js-error --enable use-js-string))
  (libraries core eliom.client))
 
+(rule
+ (copy pmp6.bc.js pmp6.js))
+
 (dynamic_include ../gen/dune.client)
