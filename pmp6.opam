@@ -15,6 +15,7 @@ depends: [
   "caqti-lwt"
   "core"
   "core_unix" # Needed for the manage CLI
+  "dune" {>= "3.14"}
   "eliom"
   "fmt"
   "js_of_ocaml"
@@ -38,5 +39,7 @@ depends: [
   "ocp-indent" { with-dev-setup }
   "ocamlformat" { with-dev-setup }
 ]
-build: []
+build: [
+  ["dune" "build" "-p" name "-j" jobs]
+]
 install: []

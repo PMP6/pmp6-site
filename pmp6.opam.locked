@@ -262,3 +262,4 @@ pin-depends: [
   "argon2.1.0.1"
   "https://github.com/Khady/ocaml-argon2/releases/download/1.0.1/argon2-1.0.1.tbz"
 ]
+build: ["dune" "build" "-p" name "-j" jobs]
