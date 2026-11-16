@@ -33,7 +33,7 @@
  ;;   (public_url "http://localhost:8080")   ;; base public URL seen by browsers (e.g. "https://pmp6.fr" in prod)
  ;;   (log_dir "local/var/log/pmp6")
  ;;   (data_dir "local/var/data/pmp6")
- ;;   (static_dirs ("dist" "local/var/www/pmp6/eliom"))
+ ;;   (static_dirs ("dist" "_build/default/client"))
  ;;   (debug false)                          ;; Eliom HTML backtraces on 500 error pages
  ;;   (log_level warning)))                  ;; app | error | warning | info | debug
  )

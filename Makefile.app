@@ -77,16 +77,11 @@ run.opt:
 ##----------------------------------------------------------------------
 ## Compilation
 
-$(TEST_PREFIX)$(ELIOMSTATICDIR):
-	mkdir -p $@
-
-byte: | $(TEST_PREFIX)$(ELIOMSTATICDIR)
+byte:
 	dune build @byte
-	cp -f _build/default/client/$(PROJECT_NAME).js $(TEST_PREFIX)$(ELIOMSTATICDIR)/$(PROJECT_NAME).js
 
-opt: | $(TEST_PREFIX)$(ELIOMSTATICDIR)
+opt:
 	dune build @opt
-	cp -f _build/default/client/$(PROJECT_NAME).js $(TEST_PREFIX)$(ELIOMSTATICDIR)/$(PROJECT_NAME).js
 
 ##----------------------------------------------------------------------
 ## Management CLI
@@ -100,7 +95,6 @@ include Makefile.manage
 
 clean:
 	dune clean
-	-rm -f $(TEST_PREFIX)$(ELIOMSTATICDIR)/$(PROJECT_NAME).js
 distclean: clean
 	-rm -rf $(TEST_PREFIX)
 

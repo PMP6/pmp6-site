@@ -139,11 +139,11 @@ Configuration is stored in `pmp6.sexp` (see `pmp6.sexp.example`):
           (public_url "http://localhost:8080")
           (log_dir "local/var/log/pmp6")
           (data_dir "local/var/data/pmp6")
-          (static_dirs ("dist" "local/var/www/pmp6/eliom"))
+          (static_dirs ("dist" "_build/default/client"))
           (debug false)
           (log_level warning))))
 ```
 
 - Deployment runs the standalone server executable `_build/default/server/main.exe` managed by systemd (`pmp6-site.service`) behind Nginx.
-- Static assets in `dist/` and client JS in `local/var/www/pmp6/eliom/pmp6.js` are served directly or via Nginx.
+- Static assets in `dist/` and client JS in `_build/default/client/pmp6.js` (or installed to `/usr/local/var/www/pmp6/eliom/pmp6.js`) are served directly or via Nginx.
 - Release workflow is detailed in `RELEASE.org`.
