@@ -95,7 +95,6 @@ include Makefile.manage
 
 clean:
 	dune clean
-distclean: clean
 	-rm -rf local
 
 ##----------------------------------------------------------------------

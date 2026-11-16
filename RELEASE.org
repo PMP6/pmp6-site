@@ -50,7 +50,7 @@ yarn
 
 * Compile backend
 
-make distclean
+make clean
 make byte # Or `make opt` for native server executable
 
 * Compile frontend
