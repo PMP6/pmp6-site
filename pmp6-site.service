@@ -10,7 +10,6 @@ Group=thibault
 Restart=always
 RestartSec=1
 ExecStart=/home/thibault/prod-pmp6-site/run
-ExecStop=killall ocsigenserver
 
 [Install]
 WantedBy=multi-user.target
