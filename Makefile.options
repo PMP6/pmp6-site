@@ -12,17 +12,12 @@ WWWUSER := thibault
 WWWGROUP := thibault
 
 ##----------------------------------------------------------------------
-## The installation tree
+## The installation tree (for make install.*)
 ##
-## Relative to:
-## - $(PREFIX) when installing/running
-## - $(TEST_PREFIX) when testing
+## Relative to $(PREFIX)
 
 # Root of installation (must end with /)
 PREFIX := /usr/local/
-
-# Local folder for make test.* (must end with /)
-TEST_PREFIX := local/
 
 # Configuration file $(PROJECT_NAME).sexp
 ETCDIR := etc/${PROJECT_NAME}

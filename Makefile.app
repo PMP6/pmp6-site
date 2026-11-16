@@ -96,7 +96,7 @@ include Makefile.manage
 clean:
 	dune clean
 distclean: clean
-	-rm -rf $(TEST_PREFIX)
+	-rm -rf local
 
 ##----------------------------------------------------------------------
 ## Format
