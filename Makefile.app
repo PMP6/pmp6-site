@@ -12,25 +12,18 @@
 
 all: byte opt
 
-DIST_DIRS          := $(ETCDIR) $(DATADIR) $(LOGDIR) \
-		      $(STATICFILESDIR) $(ELIOMSTATICDIR)
-
-SEXP_IN           := $(PROJECT_NAME).sexp
-SEXP_FILE         := $(TEST_PREFIX)$(ETCDIR)/$(PROJECT_NAME).sexp
+SEXP_FILE         := $(PROJECT_NAME).sexp
 
 ##----------------------------------------------------------------------
 ## Testing
 
 .PHONY: test.byte test.opt
 
-test.byte: byte | $(addprefix $(TEST_PREFIX),$(DIST_DIRS))
+test.byte: byte
 	PMP6_CONFIG_FILE=$(SEXP_FILE) dune exec server/main.bc
 
-test.opt: opt | $(addprefix $(TEST_PREFIX),$(DIST_DIRS))
+test.opt: opt
 	PMP6_CONFIG_FILE=$(SEXP_FILE) dune exec server/main.exe
-
-$(addprefix $(TEST_PREFIX), $(DIST_DIRS)):
-	mkdir -p $@
 
 ##----------------------------------------------------------------------
 ## Installing & Running
@@ -82,19 +75,16 @@ run.opt:
 	PMP6_CONFIG_FILE=${PREFIX}${ETCDIR}/${PROJECT_NAME}.sexp dune exec server/main.exe
 
 ##----------------------------------------------------------------------
-## Config files
-
-$(SEXP_FILE): $(SEXP_IN) | $(TEST_PREFIX)$(ETCDIR)
-	install $< $@
-
-##----------------------------------------------------------------------
 ## Compilation
 
-byte: $(SEXP_FILE) | $(TEST_PREFIX)$(ELIOMSTATICDIR)
+$(TEST_PREFIX)$(ELIOMSTATICDIR):
+	mkdir -p $@
+
+byte: | $(TEST_PREFIX)$(ELIOMSTATICDIR)
 	dune build @byte
 	cp -f _build/default/client/$(PROJECT_NAME).js $(TEST_PREFIX)$(ELIOMSTATICDIR)/$(PROJECT_NAME).js
 
-opt: $(SEXP_FILE) | $(TEST_PREFIX)$(ELIOMSTATICDIR)
+opt: | $(TEST_PREFIX)$(ELIOMSTATICDIR)
 	dune build @opt
 	cp -f _build/default/client/$(PROJECT_NAME).js $(TEST_PREFIX)$(ELIOMSTATICDIR)/$(PROJECT_NAME).js
 

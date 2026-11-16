@@ -2,7 +2,7 @@
 ## Management CLI
 
 FIXTURES_DIR := manage/fixtures
-MANAGE       := PMP6_CONFIG_FILE=$(SEXP_IN) dune exec manage/manage.exe
+MANAGE       := PMP6_CONFIG_FILE=$(SEXP_FILE) dune exec manage/manage.exe
 
 .PHONY: manage superuser fixtures fixtures-media
 
