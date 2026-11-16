@@ -50,10 +50,8 @@ yarn
 
 * Compile backend
 
-Note: opt compiles, but running doesn't seem to work right now due to an async issue.
-
 make distclean
-make byte # Don't use -j as this will oom
+make byte # Or `make opt` for native server executable
 
 * Compile frontend
 
@@ -81,7 +79,7 @@ No need to install
 
 sudo make install-unit # If needed
 sudo systemctl daemon-reload # If the unit was reinstalled
-sudo make install.byte
+sudo make install.byte # Or `sudo make install.opt`
 
 * Check and update nginx conf
 
