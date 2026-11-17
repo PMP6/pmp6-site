@@ -9,7 +9,8 @@ User=thibault
 Group=thibault
 Restart=always
 RestartSec=1
-ExecStart=/home/thibault/prod-pmp6-site/run
+Environment=PMP6_CONFIG_FILE=/usr/local/etc/pmp6/pmp6.sexp
+ExecStart=/usr/local/bin/pmp6
 
 [Install]
 WantedBy=multi-user.target

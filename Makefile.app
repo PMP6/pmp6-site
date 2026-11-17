@@ -26,25 +26,19 @@ test.opt: opt
 	PMP6_CONFIG_FILE=$(SEXP_FILE) dune exec server/main.exe
 
 ##----------------------------------------------------------------------
-## Installing & Running
+## Installing
 
-.PHONY: install install.byte install.opt install.static install.etc install.bin install.bin.byte install.bin.opt run.byte run.opt
+.PHONY: install install-unit install.byte install.opt install.static install.etc
 
 install-unit:
 	cp pmp6-site.service /etc/systemd/system
 
 install: install.opt
 
-install.byte: byte install.bin.byte install.etc install.static | $(addprefix $(PREFIX),$(DATADIR) $(LOGDIR))
-
-install.opt: opt install.bin.opt install.etc install.static | $(addprefix $(PREFIX),$(DATADIR) $(LOGDIR))
-
-install.bin: install.bin.opt
-
-install.bin.byte: byte | $(PREFIX)bin
+install.byte: byte install.etc install.static | $(PREFIX)bin $(addprefix $(PREFIX),$(DATADIR) $(LOGDIR))
 	install -m 755 _build/default/server/main.bc $(PREFIX)bin/$(PROJECT_NAME)
 
-install.bin.opt: opt | $(PREFIX)bin
+install.opt: opt install.etc install.static | $(PREFIX)bin $(addprefix $(PREFIX),$(DATADIR) $(LOGDIR))
 	install -m 755 _build/default/server/main.exe $(PREFIX)bin/$(PROJECT_NAME)
 
 install.static: | $(PREFIX)$(STATICFILESDIR) $(PREFIX)$(ELIOMSTATICDIR)
@@ -55,24 +49,11 @@ install.static: | $(PREFIX)$(STATICFILESDIR) $(PREFIX)$(ELIOMSTATICDIR)
 install.etc: $(SEXP_FILE) | $(PREFIX)$(ETCDIR)
 	install -t $(PREFIX)$(ETCDIR) $^
 
-.PHONY: print-install-files
-print-install-files:
-	@echo $(PREFIX)bin/$(PROJECT_NAME)
-	@echo $(PREFIX)$(STATICFILESDIR)
-	@echo $(PREFIX)$(ELIOMSTATICDIR)
-	@echo $(PREFIX)$(ETCDIR)
-
 $(addprefix $(PREFIX),$(ETCDIR) bin):
 	install -d $@
 
 $(addprefix $(PREFIX),$(DATADIR) $(LOGDIR) $(STATICFILESDIR) $(ELIOMSTATICDIR)):
 	install $(addprefix -o ,$(WWWUSER)) $(addprefix -g ,$(WWWGROUP)) -d $@
-
-run.byte:
-	PMP6_CONFIG_FILE=${PREFIX}${ETCDIR}/${PROJECT_NAME}.sexp dune exec server/main.bc
-
-run.opt:
-	PMP6_CONFIG_FILE=${PREFIX}${ETCDIR}/${PROJECT_NAME}.sexp dune exec server/main.exe
 
 ##----------------------------------------------------------------------
 ## Compilation
