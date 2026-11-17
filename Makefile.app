@@ -35,10 +35,10 @@ install-unit:
 
 install: install.opt
 
-install.byte: byte install.etc install.static | $(PREFIX)bin $(addprefix $(PREFIX),$(DATADIR) $(LOGDIR))
+install.byte: byte install.etc install.static | $(PREFIX)bin
 	install -m 755 _build/default/server/main.bc $(PREFIX)bin/$(PROJECT_NAME)
 
-install.opt: opt install.etc install.static | $(PREFIX)bin $(addprefix $(PREFIX),$(DATADIR) $(LOGDIR))
+install.opt: opt install.etc install.static | $(PREFIX)bin
 	install -m 755 _build/default/server/main.exe $(PREFIX)bin/$(PROJECT_NAME)
 
 install.static: | $(PREFIX)$(STATICFILESDIR) $(PREFIX)$(ELIOMSTATICDIR)
@@ -52,7 +52,7 @@ install.etc: $(SEXP_FILE) | $(PREFIX)$(ETCDIR)
 $(addprefix $(PREFIX),$(ETCDIR) bin):
 	install -d $@
 
-$(addprefix $(PREFIX),$(DATADIR) $(LOGDIR) $(STATICFILESDIR) $(ELIOMSTATICDIR)):
+$(addprefix $(PREFIX),$(STATICFILESDIR) $(ELIOMSTATICDIR)):
 	install $(addprefix -o ,$(WWWUSER)) $(addprefix -g ,$(WWWGROUP)) -d $@
 
 ##----------------------------------------------------------------------

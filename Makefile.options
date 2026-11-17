@@ -7,7 +7,7 @@ PROJECT_NAME := pmp6
 ##----------------------------------------------------------------------
 ## Ocsigenserver configuration
 
-# User to run server with (make run.*)
+# User and group for installed files (make install.*)
 WWWUSER := thibault
 WWWGROUP := thibault
 
@@ -21,12 +21,6 @@ PREFIX := /usr/local/
 
 # Configuration file $(PROJECT_NAME).sexp
 ETCDIR := etc/${PROJECT_NAME}
-
-# Ocsigenserver's logging files
-LOGDIR := var/log/${PROJECT_NAME}
-
-# Ocsigenserver's persistent data files
-DATADIR := var/data/${PROJECT_NAME}
 
 # Project's served static files
 STATICFILESDIR := var/www/${PROJECT_NAME}/staticfiles
