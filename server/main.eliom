@@ -10,6 +10,8 @@ let%server _ =
   let server = Settings.server in
   let dirs_to_create = server.log_dir :: server.data_dir :: server.static_dirs in
   List.iter dirs_to_create ~f:(fun d -> try Core_unix.mkdir_p d with _ -> ());
+  Ocsipersist_settings.set_db_file (Stdlib.Filename.concat server.data_dir "ocsidb");
+  Ocsipersist.init ();
   Logs.set_level ~all:true (Some server.log_level);
   Log.init_server_reporter ~log_dir:server.log_dir;
   Config_check.run ();
@@ -27,13 +29,9 @@ let%server _ =
   in
   (* Ocsigen Server defaults [command_pipe] to an internal OPAM path that may not exist,
      emitting a warning if missing. Since standalone executables managed by systemd do not
-     use the pipe, we provide a dummy path in /tmp to satisfy Ocsigen without cluttering
-     our config schema. *)
-  let command_pipe =
-    Stdlib.Filename.concat
-      (Stdlib.Filename.get_temp_dir_name ())
-      (Printf.sprintf "%s-cmd" Site_config.name)
-  in
+     use the pipe, we place it inside [server.data_dir] so each instance gets its own
+     private pipe without colliding in /tmp or cluttering our config schema. *)
+  let command_pipe = Stdlib.Filename.concat server.data_dir "cmd" in
   let verbose = match server.log_level with Logs.Warning -> Some () | _ -> None in
   let veryverbose = match server.log_level with Logs.Info -> Some () | _ -> None in
   let debug = match server.log_level with Logs.Debug -> Some () | _ -> None in
