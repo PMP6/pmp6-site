@@ -24,7 +24,7 @@ Website of PMP6 (pmp6.fr), the diving section of AS UPMC. It is a client-server 
 - `dune fmt` or `dune build @fmt` / `make fmt` — format OCaml and Eliom files using ocamlformat.
 - `make fixtures` / `make superuser` — management CLI commands (`./manage.exe fixtures` / `./manage.exe superuser`) to seed dev database or create an admin.
 - Frontend assets: `yarn build` (production build to `dist/`), `yarn watch`, `yarn start` (dev build + watch). Pipeline is Gulp (`gulpfile.babel.js`, paths in `config.yml`): Sass on Foundation Sites from `assets/scss/app.scss`, JS via Webpack from `assets/js/app.js`.
-- Database migrations: Sqitch with SQLite. `sqitch deploy --verify` targets dev db `pmp6_test.db` by default; named targets `test` and `prod` are in `sqitch.conf`. Migrations live in `sqitch/{deploy,revert,verify}` + `sqitch/sqitch.plan`.
+- Database migrations: Sqitch with SQLite. `sqitch deploy --verify` targets dev db `pmp6_test.db` by default; named targets `test`, `beta`, and `prod` are in `sqitch.conf`. Migrations live in `sqitch/{deploy,revert,verify}` + `sqitch/sqitch.plan`.
 
 There is no automated test suite. Startup "config checks" in `src/app/config_check.eliom` run when the server boots (DB reachable, SMTP works, model smoke tests) and can be configured in `pmp6.sexp`.
 
@@ -134,7 +134,7 @@ Each feature under `src/` (e.g. `news/`, `auth/`) follows role-prefixed conventi
 Configuration is stored in `pmp6.sexp` (see `pmp6.sexp.example`):
 ```scheme
 ((smtp ((host ...) (port 587) ...))
- (database ((uri "sqlite3:/var/local/pmp6/pmp6.db")))
+ (database ((uri "sqlite3:/var/lib/pmp6-prod/pmp6.db")))
  (server ((port 8080)
           (public_url "http://localhost:8080")
           (log_dir "local/var/log/pmp6")
@@ -144,6 +144,7 @@ Configuration is stored in `pmp6.sexp` (see `pmp6.sexp.example`):
           (log_level warning))))
 ```
 
-- Deployment runs the standalone server executable `_build/default/server/main.exe` managed by systemd (`pmp6-site.service`) behind Nginx.
-- Static assets in `dist/` and client JS in `_build/default/client/pmp6.js` (or installed to `/usr/local/var/www/pmp6/eliom/pmp6.js`) are served directly or via Nginx.
+- Deployment runs the installed standalone native executable (`/usr/local/bin/pmp6-{prod,beta}`) managed by per-environment systemd units (`pmp6-prod.service` / `pmp6-beta.service`, installed from `pmp6-site.service` using `%p` specifiers) under dedicated users `pmp6-prod` / `pmp6-beta`, with systemd-managed `/var/log/pmp6-{prod,beta}` and `/var/lib/pmp6-{prod,beta}`, behind Nginx.
+- Static assets in `dist/` and client JS in `_build/default/client/pmp6.js` (installed to `/usr/local/var/www/pmp6-{prod,beta}/{staticfiles,eliom}`) are served directly or via Nginx.
+- Set `INSTANCE := beta` or `INSTANCE := prod` in a gitignored `Makefile.local` per server checkout (see `Makefile.local.example`), or pass `INSTANCE=beta`/`INSTANCE=prod` to `make install`.
 - Release workflow is detailed in `RELEASE.org`.

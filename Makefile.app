@@ -28,31 +28,37 @@ test.opt: opt
 ##----------------------------------------------------------------------
 ## Installing
 
-.PHONY: install install-unit install.byte install.opt install.static install.etc
+.PHONY: check-instance install install-unit install.byte install.opt install.static install.etc
 
-install-unit:
-	cp pmp6-site.service /etc/systemd/system
+check-instance:
+	@case "$(INSTANCE)" in prod|beta) ;; *) \
+		echo "Error: INSTANCE must be 'prod' or 'beta' (in Makefile.local or on the command line)" >&2; \
+		exit 1 ;; \
+	esac
+
+install-unit: check-instance
+	install -m 644 pmp6-site.service /etc/systemd/system/$(PROJECT_INSTANCE).service
 
 install: install.opt
 
-install.byte: byte install.etc install.static | $(PREFIX)bin
-	install -m 755 _build/default/server/main.bc $(PREFIX)bin/$(PROJECT_NAME)
+install.byte: check-instance byte install.etc install.static install-unit | $(PREFIX)bin
+	install -m 755 _build/default/server/main.bc $(PREFIX)bin/$(PROJECT_INSTANCE)
 
-install.opt: opt install.etc install.static | $(PREFIX)bin
-	install -m 755 _build/default/server/main.exe $(PREFIX)bin/$(PROJECT_NAME)
+install.opt: check-instance opt install.etc install.static install-unit | $(PREFIX)bin
+	install -m 755 _build/default/server/main.exe $(PREFIX)bin/$(PROJECT_INSTANCE)
 
-install.static: | $(PREFIX)$(STATICFILESDIR) $(PREFIX)$(ELIOMSTATICDIR)
+install.static: check-instance | $(PREFIX)$(STATICFILESDIR) $(PREFIX)$(ELIOMSTATICDIR)
 	cp -r $(LOCAL_STATIC)/* $(PREFIX)$(STATICFILESDIR)
 	[ -z $(WWWUSER) ] || chown -R $(WWWUSER):$(WWWGROUP) $(PREFIX)$(STATICFILESDIR)
 	install -m 644 $(addprefix -o ,$(WWWUSER)) $(addprefix -g ,$(WWWGROUP)) _build/default/client/$(PROJECT_NAME).js $(PREFIX)$(ELIOMSTATICDIR)
 
-install.etc: $(SEXP_FILE) | $(PREFIX)$(ETCDIR)
-	install -t $(PREFIX)$(ETCDIR) $^
+install.etc: check-instance $(SEXP_FILE) | $(PREFIX)$(ETCDIR)
+	install -m 640 $(addprefix -g ,$(WWWGROUP)) -t $(PREFIX)$(ETCDIR) $(SEXP_FILE)
 
-$(addprefix $(PREFIX),$(ETCDIR) bin):
+$(addprefix $(PREFIX),$(ETCDIR) bin): | check-instance
 	install -d $@
 
-$(addprefix $(PREFIX),$(STATICFILESDIR) $(ELIOMSTATICDIR)):
+$(addprefix $(PREFIX),$(STATICFILESDIR) $(ELIOMSTATICDIR)): | check-instance
 	install $(addprefix -o ,$(WWWUSER)) $(addprefix -g ,$(WWWGROUP)) -d $@
 
 ##----------------------------------------------------------------------

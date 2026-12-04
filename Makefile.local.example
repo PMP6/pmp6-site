@@ -1,0 +1,8 @@
+# Contains machine-specific deployment configuration. Copy this file to
+# Makefile.local to have it included by Makefile.options (git ignores it).
+# Only needed on servers running `make install*`; local development does
+# not require Makefile.local.
+
+# Target deployment instance: must be `prod` or `beta`.
+INSTANCE := beta
+# INSTANCE := prod

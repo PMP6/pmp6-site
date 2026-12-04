@@ -47,10 +47,22 @@ module Server = struct
   [@@deriving sexp]
 
   module Default = struct
+    let getenv_nonempty ~default var =
+      match Sys.getenv var with Some s when not (String.is_empty s) -> s | _ -> default
+
     let port = 8080
     let public_url = "http://localhost:8080"
-    let log_dir = Printf.sprintf "local/var/log/%s" Site_config.name
-    let data_dir = Printf.sprintf "local/var/data/%s" Site_config.name
+
+    let log_dir =
+      getenv_nonempty
+        "LOGS_DIRECTORY"
+        ~default:(Printf.sprintf "local/var/log/%s" Site_config.name)
+
+    let data_dir =
+      getenv_nonempty
+        "STATE_DIRECTORY"
+        ~default:(Printf.sprintf "local/var/data/%s" Site_config.name)
+
     let static_dirs = [ "dist"; Printf.sprintf "local/var/www/%s/eliom" Site_config.name ]
     let debug = false
     let log_level = Logs.Warning

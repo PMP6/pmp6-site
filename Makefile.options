@@ -4,15 +4,21 @@
 
 PROJECT_NAME := pmp6
 
-##----------------------------------------------------------------------
-## Ocsigenserver configuration
+# Optional machine-local overrides (gitignored; see Makefile.local.example)
+-include Makefile.local
 
-# User and group for installed files (make install.*)
-WWWUSER := thibault
-WWWGROUP := thibault
+# Full instance identifier (`pmp6-prod` or `pmp6-beta`), where INSTANCE
+# must be set to `prod` or `beta` (via Makefile.local or CLI) for `make install*`.
+PROJECT_INSTANCE := $(PROJECT_NAME)-$(INSTANCE)
 
 ##----------------------------------------------------------------------
-## The installation tree (for make install.*)
+## Installation ownership (for make install*)
+
+WWWUSER  := $(PROJECT_INSTANCE)
+WWWGROUP := $(PROJECT_INSTANCE)
+
+##----------------------------------------------------------------------
+## The installation tree (for make install*)
 ##
 ## Relative to $(PREFIX)
 
@@ -20,13 +26,13 @@ WWWGROUP := thibault
 PREFIX := /usr/local/
 
 # Configuration file $(PROJECT_NAME).sexp
-ETCDIR := etc/${PROJECT_NAME}
+ETCDIR := etc/$(PROJECT_INSTANCE)
 
 # Project's served static files
-STATICFILESDIR := var/www/${PROJECT_NAME}/staticfiles
+STATICFILESDIR := var/www/$(PROJECT_INSTANCE)/staticfiles
 
 # Project's JavaScript file directory
-ELIOMSTATICDIR := var/www/${PROJECT_NAME}/eliom
+ELIOMSTATICDIR := var/www/$(PROJECT_INSTANCE)/eliom
 
 # Directory with files to be statically served
 LOCAL_STATIC := dist

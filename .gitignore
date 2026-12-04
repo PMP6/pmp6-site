@@ -15,6 +15,7 @@ local
 
 # Machine-specific configuration
 pmp6.sexp
+Makefile.local
 
 # ocsipersist sqlite database
 ocsidb

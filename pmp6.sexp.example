@@ -23,17 +23,20 @@
    (check_settings true)
    ))
  (database
-  ((uri "sqlite3:/var/local/pmp6/pmp6.db")
-   ;; (uri sqlite3:pmp6_beta.db)
+  ((uri "sqlite3:/var/lib/pmp6-prod/pmp6.db")
+   ;; (uri "sqlite3:/var/lib/pmp6-beta/pmp6.db")
    ;; (uri sqlite3:pmp6_test.db)
    ))
- ;; Optional server configuration (all fields have sensible defaults):
+ ;; Optional server configuration (defaults shown are for local dev;
+ ;; under systemd, log_dir/data_dir automatically fall back to $LOGS_DIRECTORY/$STATE_DIRECTORY,
+ ;; so prod/beta only need port, public_url, and static_dirs):
  ;; (server
- ;;  ((port 8080)                            ;; local socket/listen port (e.g. 8888 in prod behind reverse proxy)
- ;;   (public_url "http://localhost:8080")   ;; base public URL seen by browsers (e.g. "https://pmp6.fr" in prod)
- ;;   (log_dir "local/var/log/pmp6")
- ;;   (data_dir "local/var/data/pmp6")
+ ;;  ((port 8080)                            ;; 8888 in prod, 8080 in beta/dev
+ ;;   (public_url "http://localhost:8080")   ;; "https://pmp6.fr" in prod, "https://beta.pmp6.fr" in beta
+ ;;   (log_dir "local/var/log/pmp6")         ;; default: $LOGS_DIRECTORY or "local/var/log/pmp6"
+ ;;   (data_dir "local/var/data/pmp6")       ;; default: $STATE_DIRECTORY or "local/var/data/pmp6"
  ;;   (static_dirs ("dist" "_build/default/client"))
+ ;;   ;; In prod/beta: ("/usr/local/var/www/pmp6-prod/staticfiles" "/usr/local/var/www/pmp6-prod/eliom")
  ;;   (debug false)                          ;; Eliom HTML backtraces on 500 error pages
  ;;   (log_level warning)))                  ;; app | error | warning | info | debug
  )
