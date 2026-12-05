@@ -25,7 +25,7 @@
  (database
   ((uri "sqlite3:/var/lib/pmp6-prod/pmp6.db")
    ;; (uri "sqlite3:/var/lib/pmp6-beta/pmp6.db")
-   ;; (uri sqlite3:pmp6_test.db)
+   ;; (uri sqlite3:pmp6_dev.db)
    ))
  ;; Optional server configuration (defaults shown are for local dev;
  ;; under systemd, log_dir/data_dir automatically fall back to $LOGS_DIRECTORY/$STATE_DIRECTORY,

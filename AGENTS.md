@@ -24,7 +24,7 @@ Website of PMP6 (pmp6.fr), the diving section of AS UPMC. It is a client-server 
 - `dune fmt` or `dune build @fmt` / `make fmt` — format OCaml and Eliom files using ocamlformat.
 - `make fixtures` / `make superuser` — management CLI commands (`./manage.exe fixtures` / `./manage.exe superuser`) to seed dev database or create an admin.
 - Frontend assets: `yarn build` (production build to `dist/`), `yarn watch`, `yarn start` (dev build + watch). Pipeline is Gulp (`gulpfile.babel.js`, paths in `config.yml`): Sass on Foundation Sites from `assets/scss/app.scss`, JS via Webpack from `assets/js/app.js`.
-- Database migrations: Sqitch with SQLite. `sqitch deploy --verify` targets dev db `pmp6_test.db` by default; named targets `test`, `beta`, and `prod` are in `sqitch.conf`. Migrations live in `sqitch/{deploy,revert,verify}` + `sqitch/sqitch.plan`.
+- Database migrations: Sqitch with SQLite. `sqitch deploy --verify` targets dev db `pmp6_dev.db` by default; named targets `dev`, `beta`, and `prod` are in `sqitch.conf`. Migrations live in `sqitch/{deploy,revert,verify}` + `sqitch/sqitch.plan`.
 
 There is no automated test suite. Startup "config checks" in `src/app/config_check.eliom` run when the server boots (DB reachable, SMTP works, model smoke tests) and can be configured in `pmp6.sexp`.
 
