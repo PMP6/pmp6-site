@@ -23,7 +23,7 @@ test.byte: byte
 	PMP6_CONFIG_FILE=$(SEXP_FILE) dune exec server/main.bc
 
 test.opt: opt
-	PMP6_CONFIG_FILE=$(SEXP_FILE) dune exec server/main.exe
+	PMP6_CONFIG_FILE=$(SEXP_FILE) dune exec --profile=release server/main.exe
 
 ##----------------------------------------------------------------------
 ## Installing
@@ -68,7 +68,7 @@ byte:
 	dune build @byte
 
 opt:
-	dune build @opt
+	dune build --profile=release @opt
 
 ##----------------------------------------------------------------------
 ## Management CLI

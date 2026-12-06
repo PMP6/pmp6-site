@@ -19,7 +19,7 @@ Website of PMP6 (pmp6.fr), the diving section of AS UPMC. It is a client-server 
 ## Commands
 
 - `dune build @byte` / `make byte` — build server (`server/main.bc`) + client (`client/pmp6.js`).
-- `dune build @opt` / `make opt` — build native server (`server/main.exe`) + client (`client/pmp6.js`).
+- `dune build --profile=release @opt` / `make opt` — build release native server (`server/main.exe`) + minified client (`client/pmp6.js`).
 - `make test.byte` — build and run a local dev server on port 8080 (or port configured in `pmp6.sexp`).
 - `dune fmt` or `dune build @fmt` / `make fmt` — format OCaml and Eliom files using ocamlformat.
 - `make fixtures` / `make superuser` — management CLI commands (`./manage.exe fixtures` / `./manage.exe superuser`) to seed dev database or create an admin.
