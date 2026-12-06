@@ -41,10 +41,10 @@ install-unit: check-instance
 
 install: install.opt
 
-install.byte: check-instance byte install.etc install.static install-unit | $(PREFIX)bin
+install.byte: check-instance install.etc install.static install-unit | $(PREFIX)bin
 	install -m 755 _build/default/server/main.bc $(PREFIX)bin/$(PROJECT_INSTANCE)
 
-install.opt: check-instance opt install.etc install.static install-unit | $(PREFIX)bin
+install.opt: check-instance install.etc install.static install-unit | $(PREFIX)bin
 	install -m 755 _build/default/server/main.exe $(PREFIX)bin/$(PROJECT_INSTANCE)
 
 install.static: check-instance | $(PREFIX)$(STATICFILESDIR) $(PREFIX)$(ELIOMSTATICDIR)
@@ -86,6 +86,8 @@ clean:
 
 ##----------------------------------------------------------------------
 ## Format
+
+.PHONY: fmt
 
 fmt:
 	dune fmt
