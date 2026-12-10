@@ -63,7 +63,7 @@ module Server = struct
         "STATE_DIRECTORY"
         ~default:(Printf.sprintf "local/var/data/%s" Site_config.name)
 
-    let static_dirs = [ "dist"; Printf.sprintf "local/var/www/%s/eliom" Site_config.name ]
+    let static_dirs = []
     let debug = false
     let log_level = Logs.Warning
   end
