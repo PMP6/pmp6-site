@@ -55,9 +55,10 @@ let%server _ =
         (static_instructions
         @ [
             Eliom.run ~application_script:(false, true) ~ignored_get_params ();
-            (* Startup hook: runs once after Eliom links the site, returning a passthrough
-               handler *)
+            (* Startup hook: runs once after Ocsigen reopens log files and Eliom links the
+               site, returning a passthrough handler *)
             (fun _ _ _ ->
+              Log.wrap_reporter ();
               log_root_uri ();
               fun _ -> Lwt.return Ocsigen_extensions.Ext_do_nothing);
             Deflatemod.run ~mode:(`Only [ `Extension ".css"; `Extension ".js" ]) ();

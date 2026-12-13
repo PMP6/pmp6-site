@@ -13,27 +13,23 @@ include (val Logs.src_log section)
 
     TODO: When migrating to a modern Ocsigen / Eliom version with decoupled logging, we
     hope to get rid of this workaround entirely. *)
-let init_server_reporter ~log_dir =
-  let wrap_reporter () =
-    let r = Logs.reporter () in
-    let safe_report : type a b.
-        Logs.src ->
-        Logs.level ->
-        over:(unit -> unit) ->
-        (unit -> b) ->
-        (a, b) Logs.msgf ->
-        b =
-     fun src level ~over k msgf ->
-      let called = Atomic.make false in
-      let safe_over () = if Atomic.compare_and_set called false true then over () in
-      r.report src level ~over:safe_over k msgf
-    in
-    Logs.set_reporter { report = safe_report }
+let wrap_reporter () =
+  let r = Logs.reporter () in
+  let safe_report : type a b.
+      Logs.src ->
+      Logs.level ->
+      over:(unit -> unit) ->
+      (unit -> b) ->
+      (a, b) Logs.msgf ->
+      b =
+   fun src level ~over k msgf ->
+    let called = Atomic.make false in
+    let safe_over () = if Atomic.compare_and_set called false true then over () in
+    r.report src level ~over:safe_over k msgf
   in
+  Logs.set_reporter { report = safe_report }
+
+let init_server_reporter ~log_dir =
   Ocsigen_config.set_logdir log_dir;
-  ignore (Ocsigen_messages.open_files ());
-  wrap_reporter ();
-  Lwt.async (fun () ->
-      let%lwt () = Lwt.pause () in
-      wrap_reporter ();
-      Lwt.return_unit)
+  Lwt_main.run (Ocsigen_messages.open_files ());
+  wrap_reporter ()
