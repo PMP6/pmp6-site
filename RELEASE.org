@@ -65,12 +65,14 @@ yarn build
 ** BETA
 
 sudo -u pmp6-beta sqlite3 /var/lib/pmp6-beta/pmp6.db ".backup /tmp/pmp6-beta-backup.db"
-sudo -u pmp6-beta sqitch deploy --verify beta
+sudo sqitch deploy --verify beta
+sudo chown -R pmp6-beta:pmp6-beta /var/lib/pmp6-beta
 
 ** PROD
 
 sudo -u pmp6-prod sqlite3 /var/lib/pmp6-prod/pmp6.db ".backup /tmp/pmp6-prod-backup.db"
-sudo -u pmp6-prod sqitch deploy --verify prod
+sudo sqitch deploy --verify prod
+sudo chown -R pmp6-prod:pmp6-prod /var/lib/pmp6-prod
 
 * Install
 
