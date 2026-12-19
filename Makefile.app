@@ -28,7 +28,7 @@ test.opt: opt
 ##----------------------------------------------------------------------
 ## Installing
 
-.PHONY: check-instance install install-unit install.byte install.opt install.static install.etc
+.PHONY: check-instance install install-unit install.static install.etc
 
 check-instance:
 	@case "$(INSTANCE)" in prod|beta) ;; *) \
@@ -39,12 +39,7 @@ check-instance:
 install-unit: check-instance
 	install -m 644 pmp6-site.service /etc/systemd/system/$(PROJECT_INSTANCE).service
 
-install: install.opt
-
-install.byte: check-instance install.etc install.static install-unit | $(PREFIX)bin
-	install -m 755 _build/default/server/main.bc $(PREFIX)bin/$(PROJECT_INSTANCE)
-
-install.opt: check-instance install.etc install.static install-unit | $(PREFIX)bin
+install: check-instance install.etc install.static install-unit | $(PREFIX)bin
 	install -m 755 _build/default/server/main.exe $(PREFIX)bin/$(PROJECT_INSTANCE)
 
 install.static: check-instance | $(PREFIX)$(STATICFILESDIR) $(PREFIX)$(ELIOMSTATICDIR)
