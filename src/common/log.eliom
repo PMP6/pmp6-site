@@ -13,21 +13,28 @@ include (val Logs.src_log section)
 
     TODO: When migrating to a modern Ocsigen / Eliom version with decoupled logging, we
     hope to get rid of this workaround entirely. *)
+let last_wrapped : Logs.reporter option ref = ref None
+
 let wrap_reporter () =
   let r = Logs.reporter () in
-  let safe_report : type a b.
-      Logs.src ->
-      Logs.level ->
-      over:(unit -> unit) ->
-      (unit -> b) ->
-      (a, b) Logs.msgf ->
-      b =
-   fun src level ~over k msgf ->
-    let called = Atomic.make false in
-    let safe_over () = if Atomic.compare_and_set called false true then over () in
-    r.report src level ~over:safe_over k msgf
-  in
-  Logs.set_reporter { report = safe_report }
+  match !last_wrapped with
+  | Some wrapped when phys_equal r wrapped -> ()
+  | _ ->
+      let safe_report : type a b.
+          Logs.src ->
+          Logs.level ->
+          over:(unit -> unit) ->
+          (unit -> b) ->
+          (a, b) Logs.msgf ->
+          b =
+       fun src level ~over k msgf ->
+        let called = Atomic.make false in
+        let safe_over () = if Atomic.compare_and_set called false true then over () in
+        r.report src level ~over:safe_over k msgf
+      in
+      let wrapped = { Logs.report = safe_report } in
+      last_wrapped := Some wrapped;
+      Logs.set_reporter wrapped
 
 let init_server_reporter ~log_dir =
   Ocsigen_config.set_logdir log_dir;

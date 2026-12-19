@@ -27,6 +27,13 @@ let%server _ =
   let static_instructions =
     List.map server.static_dirs ~f:(fun dir -> Staticmod.run ~dir ())
   in
+  (* Ocsigen_server.start reopens log files and resets Logs.reporter without exposing a
+     post-init hook; ensure the idempotent wrapper is active before any request handler
+     runs (and after any log reopen). *)
+  let ensure_log_reporter _ _ _ _ =
+    Log.wrap_reporter ();
+    Lwt.return Ocsigen_extensions.Ext_do_nothing
+  in
   (* Ocsigen Server defaults [command_pipe] to an internal OPAM path that may not exist,
      emitting a warning if missing. Since standalone executables managed by systemd do not
      use the pipe, we place it inside [server.data_dir] so each instance gets its own
@@ -52,13 +59,12 @@ let%server _ =
         ~default_httpsport:(Settings.Server.public_https_port server)
         ~default_protocol_is_https:(Settings.Server.public_is_https server)
         ~charset_assoc:(Ocsigen_charset_mime.empty_charset_assoc ~default:"utf-8" ())
-        (static_instructions
+        ((ensure_log_reporter :: static_instructions)
         @ [
             Eliom.run ~application_script:(false, true) ~ignored_get_params ();
-            (* Startup hook: runs once after Ocsigen reopens log files and Eliom links the
-               site, returning a passthrough handler *)
+            (* Startup hook: runs once after Eliom links the site, returning a passthrough
+               handler *)
             (fun _ _ _ ->
-              Log.wrap_reporter ();
               log_root_uri ();
               fun _ -> Lwt.return Ocsigen_extensions.Ext_do_nothing);
             Deflatemod.run ~mode:(`Only [ `Extension ".css"; `Extension ".js" ]) ();
