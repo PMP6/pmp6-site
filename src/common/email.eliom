@@ -94,7 +94,7 @@ let send
           let () =
             Log.warn (fun m ->
                 m
-                  "Email sending failed (%a), %d tries remaining.@."
+                  "Email sending failed (%a), %d tries remaining."
                   Exn.pp
                   exn
                   nb_future_tries)
