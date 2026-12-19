@@ -39,6 +39,12 @@ let%server _ =
      use the pipe, we place it inside [server.data_dir] so each instance gets its own
      private pipe without colliding in /tmp or cluttering our config schema. *)
   let command_pipe = Stdlib.Filename.concat server.data_dir "cmd" in
+  (* Ocsigen defaults [mimefile] to a compile-time path inside the builder's [_opam]
+     switch, which dedicated system users cannot read. Prefer /etc/mime.types when
+     present, set before [Ocsigen_server.host] loads the MIME table. *)
+  let system_mimefile = "/etc/mime.types" in
+  if Stdlib.Sys.file_exists system_mimefile then
+    Ocsigen_config.set_mimefile system_mimefile;
   let verbose = match server.log_level with Logs.Warning -> Some () | _ -> None in
   let veryverbose = match server.log_level with Logs.Info -> Some () | _ -> None in
   let debug = match server.log_level with Logs.Debug -> Some () | _ -> None in
