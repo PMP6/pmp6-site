@@ -1,16 +1,31 @@
+# Installed verbatim as /etc/systemd/system/pmp6-prod.service or
+# /etc/systemd/system/pmp6-beta.service via `make install`.
+# The systemd specifier `%p` expands to the installed unit name without
+# `.service` (i.e. `pmp6-prod` or `pmp6-beta`), keeping both environments
+# identical in git while isolating their installed unit files on the server.
+
 [Unit]
-Description=PMP6 site service
+Description=PMP6 site service (%p)
 After=network.target
 StartLimitIntervalSec=1
 
 [Service]
 Type=simple
-User=thibault
-Group=thibault
+# Dedicated system user/group per instance (`pmp6-prod` / `pmp6-beta`) so
+# beta can never access or alter production data.
+User=%p
+Group=%p
 Restart=always
 RestartSec=1
-ExecStart=/home/thibault/prod-pmp6-site/run
-ExecStop=killall ocsigenserver
+# Automatically create and chown /var/log/%p and /var/lib/%p to %p:%p on
+# startup, and export $LOGS_DIRECTORY / $STATE_DIRECTORY (used automatically
+# by the server when log_dir/data_dir are omitted from pmp6.sexp).
+# Mode 0750 on StateDirectory isolates prod's database/sessions from other users.
+LogsDirectory=%p
+StateDirectory=%p
+StateDirectoryMode=0750
+Environment=PMP6_CONFIG_FILE=/usr/local/etc/%p/pmp6.sexp
+ExecStart=/usr/local/bin/%p
 
 [Install]
 WantedBy=multi-user.target

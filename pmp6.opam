@@ -9,15 +9,20 @@ dev-repo: "git+https://github.com/PMP6/pmp6-site.git"
 bug-reports: "https://github.com/PMP6/pmp6-site/issues"
 depends: [
   "argon2"
-  "camlzip"
+  "base64"
+  "camlzip" # Needed for ocsigenserver.ext.deflatemod
   "caqti"
   "caqti-driver-sqlite3"
   "caqti-lwt"
   "core"
-  "core_unix" # Needed for the manage dummy site
+  "core_unix"
+  "dune" {>= "3.14"}
   "eliom"
   "fmt"
   "js_of_ocaml"
+  "js_of_ocaml-compiler"
+  "js_of_ocaml-ppx"
+  "js_of_ocaml-ppx_deriving_json"
   "letters"
   "logs"
   "lwt"
@@ -25,11 +30,16 @@ depends: [
   "markup"
   "mrmime"
   "ocsigen-ppx-rpc"
+  "ocsigenserver"
   "ocsipersist-sqlite"
   "omd"
   "ppx_jane"
+  "ppx_let"
   "ppx_sexp_conv"
+  "ppxlib"
+  "re"
   "tyxml"
+  "uri"
   "uunf"
   "uuseg"
   "odig" { with-dev-setup }
@@ -38,5 +48,7 @@ depends: [
   "ocp-indent" { with-dev-setup }
   "ocamlformat" { with-dev-setup }
 ]
-build: []
+build: [
+  ["dune" "build" "-p" name "-j" jobs]
+]
 install: []

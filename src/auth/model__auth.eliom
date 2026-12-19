@@ -335,12 +335,12 @@ module Password_token = struct
               return (Ok user))
 
   let prune_expired () =
-    Log.log "Pruning expired password tokens...";
+    Log.info (fun m -> m "Pruning expired password tokens...");
     let%lwt count = Db.run (Request.prune_expired ()) in
-    Log.logf "... pruned %i token(s)." count;
+    Log.info (fun m -> m "... pruned %i token(s)." count);
     Lwt.return ()
 
   let _prune_daily : never_returns Lwt.t =
-    Log.log "Scheduling a daily expired tokens pruning";
+    Log.info (fun m -> m "Scheduling a daily expired tokens pruning");
     Lwt_utils.every Time_ns.Span.day prune_expired
 end

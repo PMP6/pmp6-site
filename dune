@@ -1,0 +1,9 @@
+(dirs src tools gen client manage server)
+
+(alias
+ (name byte)
+ (deps server/main.bc client/pmp6.js))
+
+(alias
+ (name opt)
+ (deps server/main.exe client/pmp6.js))

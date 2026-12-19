@@ -1,0 +1,11 @@
+(include_subdirs unqualified)
+
+(executables
+ (names manage)
+ (modes byte exe)
+ (modules :standard)
+ (flags
+  (:standard -open Core))
+ (libraries core fmt ocsipersist-sqlite pmp6_auth pmp6_news)
+ (preprocess
+  (pps lwt_ppx ppx_let ppx_sexp_conv)))

@@ -8,11 +8,11 @@ module App = Eliom_registration.App (struct
 end)
 
 let settings_file () =
-  let dirname =
-    match Sys.getenv "PMP6_CONFIG_DIR" with
-    | Some dir -> dir
-    | None -> Filename.dirname (Ocsigen_config.get_config_file ())
-  in
-  Filename.concat dirname (name ^ ".sexp")
+  match Sys.getenv "PMP6_CONFIG_FILE" with
+  | Some file -> file
+  | None ->
+      failwith
+        "PMP6_CONFIG_FILE environment variable is not set. Please specify the path to \
+         the .sexp configuration file."
 
 let admin_path subpath = Eliom_service.Path (("admin" :: subpath) @ [ "" ])

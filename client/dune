@@ -1,0 +1,16 @@
+(executables
+ (names pmp6)
+ (modes js byte)
+ (flags
+  (:standard -open Core))
+ (preprocess
+  (pps js_of_ocaml-ppx lwt_ppx))
+ (js_of_ocaml
+  (build_runtime_flags :standard --enable use-js-string)
+  (flags :standard --enable with-js-error --enable use-js-string))
+ (libraries core eliom.client))
+
+(rule
+ (copy pmp6.bc.js pmp6.js))
+
+(dynamic_include ../gen/dune.client)

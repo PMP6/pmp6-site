@@ -12,10 +12,13 @@ git pull
 
 * Check config
 
-Check that the config (especially db uri) is correct. In any case,
-running the beta /shouldn't/ have permissions to alter the prod db.
+Check that `pmp6.sexp` (db uri, server port, public_url, static_dirs) and
+`Makefile.local` (INSTANCE := beta or prod) are correct. Dedicated users
+(pmp6-beta vs pmp6-prod) and 0750 StateDirectory permissions prevent beta
+from ever altering the prod db.
 
 cat pmp6.sexp
+cat Makefile.local
 
 * Get env
 
@@ -50,10 +53,8 @@ yarn
 
 * Compile backend
 
-Note: opt compiles, but running doesn't seem to work right now due to an async issue.
-
-make distclean
-make byte # Don't use -j as this will oom
+make clean
+make opt
 
 * Compile frontend
 
@@ -63,47 +64,43 @@ yarn build
 
 ** BETA
 
-sqlite3 pmp6_beta.db ".backup backup.db"
-sqitch deploy --verify db:sqlite:pmp6_beta.db
+sudo -u pmp6-beta sqlite3 /var/lib/pmp6-beta/pmp6.db ".backup /tmp/pmp6-beta-backup.db"
+sudo sqitch deploy --verify beta
+sudo chown -R pmp6-beta:pmp6-beta /var/lib/pmp6-beta
 
 ** PROD
 
-sqlite3 /var/local/pmp6/pmp6.db ".backup backup.db"
-sudo sqitch deploy --verify db:sqlite:/var/local/pmp6/pmp6.db
+sudo -u pmp6-prod sqlite3 /var/lib/pmp6-prod/pmp6.db ".backup /tmp/pmp6-prod-backup.db"
+sudo sqitch deploy --verify prod
+sudo chown -R pmp6-prod:pmp6-prod /var/lib/pmp6-prod
 
-* install
+* Install
 
-** BETA
-
-No need to install
-
-** PROD
-
-sudo make install-unit # If needed
-sudo systemctl daemon-reload # If the unit was reinstalled
-sudo make install.byte
+sudo make install # Uses INSTANCE from Makefile.local (or pass INSTANCE=beta / INSTANCE=prod)
+sudo systemctl daemon-reload
 
 * Check and update nginx conf
 
 ** BETA
 
 diff nginx_conf/beta.pmp6.fr.conf /etc/nginx/conf.d/beta.pmp6.fr.conf
-sudo systemctl reload nginx.service
+sudo nginx -t && sudo systemctl reload nginx.service
 
 ** PROD
 
 diff nginx_conf/pmp6.fr.conf /etc/nginx/conf.d/pmp6.fr.conf
-sudo systemctl reload nginx.service
+sudo nginx -t && sudo systemctl reload nginx.service
 
 * Run
 
 ** BETA
 
-./test
+sudo systemctl enable pmp6-beta # First time only
+sudo systemctl restart pmp6-beta
+systemctl status pmp6-beta
 
 ** PROD
 
-sudo systemctl stop pmp6-site
-sudo systemctl enable pmp6-site
-systemctl status pmp6-site
-sudo systemctl start pmp6-site # If needed
+sudo systemctl enable pmp6-prod # First time only
+sudo systemctl restart pmp6-prod
+systemctl status pmp6-prod

@@ -1,0 +1,9 @@
+(rule
+ (target dune.client)
+ (deps
+  ../tools/gen_dune.ml
+  (source_tree ../src))
+ (action
+  (with-stdout-to
+   %{target}
+   (run ocaml ../tools/gen_dune.ml))))

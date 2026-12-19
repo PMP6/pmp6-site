@@ -1,4 +1,0 @@
-#!/usr/bin/sh
-cd /home/thibault/prod-pmp6-site
-eval $(opam env)
-make run.byte
