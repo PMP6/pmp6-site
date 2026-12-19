@@ -53,17 +53,19 @@ sudo adduser --system --group --no-create-home pmp6-beta
 sudo install -d -o pmp6-beta -g pmp6-beta -m 750 /var/lib/pmp6-beta
 ```
 
-Seed the beta database (from existing `pmp6_beta.db`, or from a backup of prod):
+Seed the beta database **and its Sqitch registry (`sqitch.db`)** (from existing `pmp6_beta.db`, or from a backup of prod):
 
 ```bash
 # Option A: from existing beta db
 sudo cp ~/beta-pmp6-site/pmp6_beta.db /var/lib/pmp6-beta/pmp6.db
+sudo cp ~/beta-pmp6-site/sqitch.db /var/lib/pmp6-beta/sqitch.db
 
 # Option B: fresh copy from prod db
 # sqlite3 /var/local/pmp6/pmp6.db ".backup /tmp/pmp6-beta-seed.db"
 # sudo mv /tmp/pmp6-beta-seed.db /var/lib/pmp6-beta/pmp6.db
+# sudo cp /var/local/pmp6/sqitch.db /var/lib/pmp6-beta/sqitch.db
 
-sudo chown pmp6-beta:pmp6-beta /var/lib/pmp6-beta/pmp6.db
+sudo chown -R pmp6-beta:pmp6-beta /var/lib/pmp6-beta
 ```
 
 If beta should also have prod's non-git `/media/` files:
@@ -163,6 +165,7 @@ systemctl status pmp6-beta
 ```bash
 mkdir -p "$HOME/pmp6-migration-backup"
 sqlite3 /var/local/pmp6/pmp6.db ".backup $HOME/pmp6-migration-backup/pmp6.db"
+sudo cp -a /var/local/pmp6/sqitch.db "$HOME/pmp6-migration-backup/sqitch.db"
 sudo cp -a /usr/local/etc/pmp6 "$HOME/pmp6-migration-backup/etc-pmp6"
 sudo cp -a /etc/nginx/conf.d/pmp6.fr.conf "$HOME/pmp6-migration-backup/"
 sudo cp -a /etc/systemd/system/pmp6-site.service "$HOME/pmp6-migration-backup/"
@@ -229,9 +232,10 @@ sudo systemctl stop pmp6-site
 sudo systemctl disable pmp6-site
 sudo rm /etc/systemd/system/pmp6-site.service
 
-# Take final consistent backup & move database into /var/lib/pmp6-prod
+# Move database and its Sqitch registry into /var/lib/pmp6-prod
 sudo install -d -o pmp6-prod -g pmp6-prod -m 750 /var/lib/pmp6-prod
 sudo cp /var/local/pmp6/pmp6.db /var/lib/pmp6-prod/pmp6.db
+sudo cp /var/local/pmp6/sqitch.db /var/lib/pmp6-prod/sqitch.db
 sudo chown -R pmp6-prod:pmp6-prod /var/lib/pmp6-prod
 
 # Copy existing staticfiles (preserves non-git /media/ files!)
