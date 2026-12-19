@@ -4,7 +4,7 @@
  (modules eliom_ppx_client)
  (preprocess
   (pps lwt_ppx))
- (libraries ocsigen-ppx-rpc eliom.ppx.client))
+ (libraries ocsigen-ppx-rpc eliom.ppx.client ppxlib))
 
 (rule
  (action
